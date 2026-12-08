@@ -151,6 +151,8 @@ export default function Contact() {
         duration: 1.2,
         stagger: 0.08,
         ease: 'expo.out',
+        // hand the cards back to CSS afterwards so their hover lift works and nothing is left offset
+        clearProps: 'transform,translate,opacity',
         scrollTrigger: { trigger: el, start: 'top 70%' },
       })
     }, el)
@@ -215,7 +217,7 @@ export default function Contact() {
               href={contact.whatsapp}
               target="_blank"
               rel="noreferrer"
-              className="group flex items-center gap-4 rounded-3xl bg-ink p-5 text-white transition-transform duration-500 hover:-translate-y-0.5"
+              className="group flex items-center gap-4 rounded-3xl bg-ink p-5 text-white transition-[translate] duration-500 hover:-translate-y-0.5"
             >
               <span className="grid h-12 w-12 place-items-center rounded-full bg-white/10">
                 <WhatsApp className="h-6 w-6" />
@@ -226,7 +228,7 @@ export default function Contact() {
               </span>
               <Arrow className="h-5 w-5 transition-transform duration-500 group-hover:translate-x-1" />
             </a>
-            <a data-contact-in href={contact.phoneHref} className="sheet group flex items-center gap-4 rounded-3xl p-5 transition-transform duration-500 hover:-translate-y-0.5">
+            <a data-contact-in href={contact.phoneHref} className="sheet group flex items-center gap-4 rounded-3xl p-5 transition-[translate] duration-500 hover:-translate-y-0.5">
               <span className="grid h-12 w-12 place-items-center rounded-full bg-cyan/10 text-cyan">
                 <Phone />
               </span>
@@ -235,7 +237,7 @@ export default function Contact() {
                 <span className="text-lg font-semibold text-ink">{contact.phone}</span>
               </span>
             </a>
-            <a data-contact-in href={contact.emailHref} className="sheet group flex items-center gap-4 rounded-3xl p-5 transition-transform duration-500 hover:-translate-y-0.5">
+            <a data-contact-in href={contact.emailHref} className="sheet group flex items-center gap-4 rounded-3xl p-5 transition-[translate] duration-500 hover:-translate-y-0.5">
               <span className="grid h-12 w-12 place-items-center rounded-full bg-magenta/10 text-magenta">
                 <Mail />
               </span>
@@ -249,13 +251,13 @@ export default function Contact() {
               href={contact.mapsHref}
               target="_blank"
               rel="noreferrer"
-              className="sheet group flex items-start gap-4 rounded-3xl p-5 transition-transform duration-500 hover:-translate-y-0.5"
+              className="sheet group flex items-start gap-4 rounded-3xl p-5 transition-[translate] duration-500 hover:-translate-y-0.5"
             >
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-yellow/30 text-ink">
                 <Pin />
               </span>
               <span className="flex-1">
-                <span className="label block text-muted">Visit the studio</span>
+                <span className="label block text-muted">Visit the office</span>
                 <span className="block font-medium leading-snug text-ink">
                   {contact.addressLines.map((l) => (
                     <span key={l} className="block">

@@ -24,7 +24,7 @@
   --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
-  --font-hand: 'Caveat Variable', cursive;
+  --font-hand: 'Mrs Saint Delafield', cursive;
   --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -35,6 +35,8 @@
 
 @layer base {
   html {
+    /* iOS widens the page to fit anything that pokes out sideways, so clip at the root as well as on body */
+    overflow-x: clip;
     background: var(--color-paper);
     color: var(--color-ink-deep);
     -webkit-font-smoothing: antialiased;

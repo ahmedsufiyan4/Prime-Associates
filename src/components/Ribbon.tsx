@@ -56,16 +56,13 @@ function Band({ dir, tone, angle }: { dir: 1 | -1; tone: 'ink' | 'yellow'; angle
   )
 }
 
-/** Two crossing printed tapes, every product category on a loop. */
+/** Two printed tapes laid at slightly different angles, every product category on a loop.
+ *  They sit one above the other rather than crossing, so neither hides the other's text. */
 export default function Ribbon() {
   return (
-    <div className="relative z-[3] my-6 overflow-x-clip py-10 md:my-10" aria-label="What we print">
-      <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-90">
-        <Band dir={-1} tone="yellow" angle={2.2} />
-      </div>
-      <div className="relative">
-        <Band dir={1} tone="ink" angle={-2.4} />
-      </div>
+    <div className="relative z-[3] my-6 flex flex-col gap-4 overflow-x-clip py-10 md:my-10 md:gap-8" aria-label="What we print">
+      <Band dir={-1} tone="yellow" angle={1.1} />
+      <Band dir={1} tone="ink" angle={-1.4} />
     </div>
   )
 }
