@@ -1,0 +1,48 @@
+name: PR checks
+
+# Enforces the branch flow described in CONTRIBUTING.md:
+#   feature/* --(rebase + merge)--> develop --(fast-forward)--> main
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  branch-flow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block PRs into main
+        if: github.base_ref == 'main'
+        run: |
+          echo "::error::Don't merge PRs into main. Promote develop with the 'Promote develop to main' workflow (Actions tab), which fast-forwards main."
+          exit 1
+
+      - uses: actions/checkout@v4
+        if: github.base_ref == 'develop'
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Check branch is rebased on develop with no merge commits
+        if: github.base_ref == 'develop'
+        run: |
+          git fetch origin develop
+          head=${{ github.event.pull_request.head.sha }}
+
+          if ! git merge-base --is-ancestor origin/develop "$head"; then
+            echo "::error::Branch is behind develop. Run: git fetch origin && git rebase origin/develop && git push --force-with-lease"
+            exit 1
+          fi
+
+          merges=$(git rev-list --merges origin/develop.."$head")
+          if [ -n "$merges" ]; then
+            echo "::error::Branch contains merge commits. Rebase instead of merging: git rebase origin/develop"
+            git log --oneline $merges
+            exit 1
+          fi
+
+          echo "Branch is rebased on develop with linear history."

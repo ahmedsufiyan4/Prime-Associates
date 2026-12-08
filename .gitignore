@@ -1,0 +1,13 @@
+node_modules
+dist
+*.local
+.DS_Store
+works/_extracted
+*.tsbuildinfo
+.env
+.env.*
+Thumbs.db
+*.log
+.idea
+.vscode
+.claude

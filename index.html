@@ -1,196 +1,233 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prime Associates</title>
-    <link rel="stylesheet" href="style.css">
-    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-</head>
-<body>
-    <header>
-        <div class="logo">
-            <img src="img/logo.png" alt="Prime Associates Logo" id="logo">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Prime Associates · Design, Print & Branding · Indiranagar, Bengaluru</title>
+    <meta
+      name="description"
+      content="Prime Associates is a one-roof design and print studio in Indiranagar, Bengaluru. Digital & offset printing, ID cards & lanyards, corporate gifting, signage and complete office branding. Quality, Precision, Perfection."
+    />
+    <meta name="theme-color" content="#FAF8F4" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="image" href="/media/brand/logo.webp" type="image/webp" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Prime Associates · Your brand, printed on everything." />
+    <meta property="og:description" content="Design · Print · Brand. A one-roof print studio in Indiranagar, Bengaluru." />
+    <meta property="og:image" content="/media/work/humana-lobby-1800.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": "Prime Associates",
+        "description": "Design, printing and branding studio: digital & offset printing, ID cards and lanyards, corporate gifting, signage and office branding.",
+        "telephone": "+91-9845063655",
+        "email": "prime.a9b@gmail.com",
+        "founder": { "@type": "Person", "name": "Jameel Ahmed", "jobTitle": "Proprietor" },
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "No. 873, Dar-ul-Noor, Ground Floor, 14th B Cross Road, Opp. Brahma Kumaris, Indiranagar 2nd Stage",
+          "addressLocality": "Bengaluru",
+          "addressRegion": "Karnataka",
+          "postalCode": "560038",
+          "addressCountry": "IN"
+        },
+        "slogan": "Quality · Precision · Perfection"
+      }
+    </script>
+
+    <style>
+      /* Critical preloader styles, painted before any JavaScript arrives. */
+      #preloader {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        pointer-events: all;
+      }
+      #preloader .pl-paper {
+        position: absolute;
+        inset: 0;
+        background: #faf8f4;
+        display: grid;
+        place-items: center;
+        transition: opacity 0.2s 0.5s;
+      }
+      #preloader .pl-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 22px;
+      }
+      #preloader .pl-inks {
+        display: flex;
+        gap: 10px;
+      }
+      #preloader .pl-inks i {
+        width: 22px;
+        height: 22px;
+        border-radius: 3px;
+        opacity: 0;
+        transform: translateY(-28px) scale(1.4);
+        animation: pl-stamp 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+      }
+      #preloader .pl-inks i:nth-child(1) { background: #0091e9; animation-delay: 0.1s; }
+      #preloader .pl-inks i:nth-child(2) { background: #e2187a; animation-delay: 0.25s; }
+      #preloader .pl-inks i:nth-child(3) { background: #f9e70a; animation-delay: 0.4s; }
+      #preloader .pl-inks i:nth-child(4) { background: #1e1e24; animation-delay: 0.55s; }
+      #preloader .pl-logo {
+        width: min(260px, 56vw);
+        clip-path: inset(0 0 100% 0);
+        animation: pl-feed 1.1s 0.75s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+      }
+      #preloader .pl-meta {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding: 24px clamp(16px, 4vw, 48px);
+        font: 500 11px/1.4 ui-monospace, 'JetBrains Mono', Menlo, monospace;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #27287a;
+      }
+      #preloader .pl-count {
+        font: 800 clamp(44px, 9vw, 120px) / 0.8 'Bricolage Grotesque Variable', system-ui, sans-serif;
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
+      }
+      #preloader .pl-bar {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 3px;
+        width: 100%;
+        transform-origin: left;
+        transform: scaleX(0);
+        background: linear-gradient(90deg, #0091e9, #e2187a, #f9e70a, #27287a);
+      }
+      #preloader .pl-sweep {
+        position: absolute;
+        inset: 0;
+        transform: translateY(100%);
+      }
+      #preloader .s1 { background: #0091e9; }
+      #preloader .s2 { background: #e2187a; }
+      #preloader .s3 { background: #f9e70a; }
+      #preloader .s4 { background: #27287a; }
+      #preloader.is-out .pl-sweep {
+        animation: pl-sweep 1.15s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+      }
+      #preloader.is-out .s2 { animation-delay: 0.08s; }
+      #preloader.is-out .s3 { animation-delay: 0.16s; }
+      #preloader.is-out .s4 { animation-delay: 0.24s; }
+      #preloader.is-out .pl-paper { opacity: 0; }
+      #preloader.is-gone { display: none; }
+      @keyframes pl-stamp {
+        to { opacity: 1; transform: none; }
+      }
+      @keyframes pl-feed {
+        to { clip-path: inset(0 0 0 0); }
+      }
+      @keyframes pl-sweep {
+        0% { transform: translateY(100%); }
+        45% { transform: translateY(0%); }
+        100% { transform: translateY(-100%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #preloader { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="preloader" aria-hidden="true">
+      <div class="pl-paper">
+        <div class="pl-bar"></div>
+        <div class="pl-stack">
+          <div class="pl-inks"><i></i><i></i><i></i><i></i></div>
+          <img class="pl-logo" src="/media/brand/logo.webp" alt="" width="734" height="456" />
         </div>
-        <nav>
-            <ul>
-                <li><button type="button" class="btn-bd-primary"><a href="#home">Home</a></button></li>
-                <li><button type="button" class="btn-bd-primary"><a href="#services">Services</a></button></li>
-                <li><button type="button" class="btn-bd-primary"><a href="#contact">Contact</a></button></li>
-            </ul>
-        </nav>
-    </header>
-
-    <section id="home">
-        <h1>Welcome to Prime Associates</h1>
-        <p>Your one-stop shop for all your printing needs.</p>
-        <button onclick="document.getElementById('quote-form').style.display='block'">Get a Quote</button>
-    </section>
-
-    <section id="quote-form" class="quote-form" style="display:none;">
-        <h2>Get a Quote</h2>
-        <form id="quoteForm">
-            <label for="full-name">Full Name:</label>
-            <input type="text" id="full-name" name="full-name" required>
-
-            <label for="email">Email:</label>
-            <input type="email" id="email" name="email" required>
-
-            <label for="contact-number">Contact Number:</label>
-            <input type="tel" id="contact-number" name="contact-number" required>
-
-            <label for="business-name">Business Name:</label>
-            <input type="text" id="business-name" name="business-name" required>
-
-            <label>Select Services:</label>
-            <table id="service-options-table">
-                <tr>
-                    <td><input type="checkbox" id="digital-offset-printing" name="services[]" value="Digital and Offset Printing"></td>
-                    <td><label for="digital-offset-printing">Digital and Offset Printing</label></td>
-                </tr>
-                <tr>
-                    <td><input type="checkbox" id="photocopying" name="services[]" value="Photocopying (B/W and Colour)"></td>
-                    <td><label for="photocopying">Photocopying (B/W and Colour)</label></td>
-                </tr>
-                <tr>
-                    <td><input type="checkbox" id="stationery-printing" name="services[]" value="Office Stationery Printing"></td>
-                    <td><label for="stationery-printing">Office Stationery Printing</label></td>
-                </tr>
-                <tr>
-                    <td><input type="checkbox" id="corporate-gifting" name="services[]" value="Custom Corporate Gifting Solutions"></td>
-                    <td><label for="corporate-gifting">Custom Corporate Gifting Solutions</label></td>
-                </tr>
-                <tr>
-                    <td><input type="checkbox" id="large-format-printing" name="services[]" value="Large Format Printing"></td>
-                    <td><label for="large-format-printing">Large Format Printing</label></td>
-                </tr>
-                <tr>
-                    <td><input type="checkbox" id="identity-visiting-cards" name="services[]" value="Photo Identity Cards and Visiting Cards"></td>
-                    <td><label for="identity-visiting-cards">Photo Identity Cards and Visiting Cards</label></td>
-                </tr>
-                <tr>
-                    <td><input type="checkbox" id="custom-printing" name="services[]" value="Mug, Bottle, T-Shirt, and Cap Printing"></td>
-                    <td><label for="custom-printing">Mug, Bottle, T-Shirt, and Cap Printing</label></td>
-                </tr>
-                <tr>
-                    <td><input type="checkbox" id="lamination" name="services[]" value="Lamination (Cold and Hot)"></td>
-                    <td><label for="lamination">Lamination (Cold and Hot)</label></td>
-                </tr>
-                <tr>
-                    <td><input type="checkbox" id="binding" name="services[]" value="Spiral, Hard, or Project Binding"></td>
-                    <td><label for="binding">Spiral, Hard, or Project Binding</label></td>
-                </tr>
-            </table>
-
-
-
-            <label for="message">Message:</label>
-            <textarea id="message" name="message" required></textarea>
-
-            <button type="submit">Submit</button>
-        </form>
-    </section>
-
-    <section id="services">
-        <h2><center>Our Services</center></h2>
-        <div class="services-container">
-            <div id="service-card" class="card shadow p-3 mb-5 bg-body-tertiary rounded" style="width: 18rem;">
-                <img src="img/dig_n_off.png" class="card-img-top" alt="...">
-                <div class="card-body">
-                  <h5 class="card-title">Digital And Offset Printing</h5>
-                  <p class="card-text">High-quality printing for small to large volumes, suitable for marketing materials, brochures, and books.</p>
-                </div>
-            </div>
-            <div id="service-card" class="card shadow p-3 mb-5 bg-body-tertiary rounded" style="width: 18rem;">
-                <img src="img/pc.png" class="card-img-top" alt="...">
-                <div class="card-body">
-                  <h5 class="card-title">Photocopying (B/W and Colour)</h5>
-                  <p class="card-text">Quick and affordable duplication of documents in black-and-white or vibrant color.</p>
-                </div>
-            </div>
-            <div id="service-card" class="card shadow p-3 mb-5 bg-body-tertiary rounded" style="width: 18rem;">
-                <img src="img/stat.png" class="card-img-top" alt="...">
-                <div class="card-body">
-                  <h5 class="card-title">Office Stationery Printing</h5>
-                  <p class="card-text">Customized printing for letterheads, envelopes, and other professional office essentials.</p>
-                </div>
-            </div>
-            <div id="service-card" class="card shadow p-3 mb-5 bg-body-tertiary rounded" style="width: 18rem;">
-                <img src="img/Mug.png" class="card-img-top" alt="...">
-                <div class="card-body">
-                  <h5 class="card-title">Custom Corporate Gifting Solutions</h5>
-                  <p class="card-text">Personalized gifts like calendars, diaries, and branded merchandise for businesses.</p>
-                </div>
-            </div>
-            <div id="service-card" class="card shadow p-3 mb-5 bg-body-tertiary rounded" style="width: 18rem;">
-                <img src="img/lar.jpg" class="card-img-top" alt="...">
-                <div class="card-body">
-                  <h5 class="card-title">Large Format Printing</h5>
-                  <p class="card-text">Prints for banners, posters, and signage in vibrant, high-resolution quality.</p>
-                </div>
-            </div>
-            <div id="service-card" class="card shadow p-3 mb-5 bg-body-tertiary rounded" style="width: 18rem;">
-                <img src="img/vcard.png" class="card-img-top" alt="...">
-                <div class="card-body">
-                  <h5 class="card-title">Photo Identity Cards and Visiting Cards</h5>
-                  <p class="card-text">Professional ID cards and business cards with sleek designs and durable finishes.</p>
-                </div>
-            </div>
-            <div id="service-card" class="card shadow p-3 mb-5 bg-body-tertiary rounded" style="width: 18rem;">
-                <img src="img/Ts.png" class="card-img-top" alt="...">
-                <div class="card-body">
-                  <h5 class="card-title">Mug, Bottle, T-Shirt, and Cap Printing</h5>
-                  <p class="card-text">Customizable merchandise for gifts, promotions, or branding.</p>
-                </div>
-            </div>
-            <div id="service-card" class="card shadow p-3 mb-5 bg-body-tertiary rounded" style="width: 18rem;">
-                <img src="img/lam.png" class="card-img-top" alt="...">
-                <div class="card-body">
-                  <h5 class="card-title">Lamination (Cold and Hot)</h5>
-                  <p class="card-text">Protective film coating for documents and photos, enhancing durability and appearance.</p>
-                </div>
-            </div>
-            <div id="service-card" class="card shadow p-3 mb-5 bg-body-tertiary rounded" style="width: 18rem;">
-                <img src="img/bin.png" class="card-img-top" alt="...">
-                <div class="card-body">
-                  <h5 class="card-title">Spiral, Hard, or Project Binding</h5>
-                  <p class="card-text">Binding solutions for documents, reports, and projects in various formats.</p>
-                </div>
-            </div>
+        <div class="pl-meta">
+          <span>Prime Associates<br />Loading plates · C M Y K</span>
+          <span class="pl-count"><span id="pl-num">0</span>%</span>
         </div>
-    </section>
-
-    <section id="contact">
-        <h2>Contact Us</h2>
-        <p>We’d love to hear from you! Get in touch with us:</p>
-        <div class="contact-info">
-            <div class="contact-item">
-                <i class="fas fa-phone-alt"></i>
-                <a href="tel:+919845063655">+91 9845063655</a>
-            </div>
-            <div class="contact-item">
-                <i class="fas fa-envelope"></i>
-                <a href="mailto:prime.a9b@gmail.com">prime.a9b@gmail.com</a>
-            </div>
-            <div class="contact-item">
-                <i class="fas fa-map-marker-alt"></i>
-                <a href="https://shorturl.at/GtpLE">
-                    No.873, Dar-ul-Noor,<br>
-                    14th B Cross Road, Opp. Brahma Kumaris,<br>
-                    Indiranagar 2nd Stage,<br>
-                    Bengaluru, Karnataka, 560008
-                </a>
-            </div>
-        </div>
-    </section>
-
-    <footer>
-        <p>&copy; 2024 Prime Associates</p>
-    </footer>
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <script src="script.js"></script>
-</body>
+      </div>
+      <div class="pl-sweep s1"></div>
+      <div class="pl-sweep s2"></div>
+      <div class="pl-sweep s3"></div>
+      <div class="pl-sweep s4"></div>
+    </div>
+    <script>
+      ;(function () {
+        var el = document.getElementById('preloader')
+        var num = document.getElementById('pl-num')
+        var bar = el.querySelector('.pl-bar')
+        var start = performance.now()
+        var p = 0
+        var ready = false
+        var done = false
+        var MIN = 1900
+        function reveal() {
+          window.__primeRevealed = true
+          window.dispatchEvent(new Event('prime:reveal'))
+        }
+        window.__primeReady = function () {
+          ready = true
+        }
+        var last = start
+        function tick(now) {
+          var t = now - start
+          // frame-rate independent easing, so slow devices never hang on the loader
+          var dt = Math.min(250, Math.max(0, now - last)) / 16.67
+          last = now
+          var target = ready && t > MIN ? 1 : Math.min(0.92, t / 2400)
+          var k = ready && t > MIN ? 0.14 : 0.06
+          p += (target - p) * (1 - Math.pow(1 - k, dt))
+          if (target === 1 && p > 0.99) p = 1
+          num.textContent = Math.round(p * 100)
+          bar.style.transform = 'scaleX(' + p + ')'
+          if (p >= 1 && !done) {
+            done = true
+            el.classList.add('is-out')
+            setTimeout(reveal, 780)
+            setTimeout(function () {
+              el.classList.add('is-gone')
+            }, 1500)
+            return
+          }
+          requestAnimationFrame(tick)
+        }
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          window.__primeReady = reveal
+          el.classList.add('is-gone')
+          return
+        }
+        requestAnimationFrame(tick)
+        // Safety net: never block the site for long, even on a slow connection.
+        setTimeout(function () { ready = true }, 6000)
+        // Hard stop: if frames are starved (background tab, very slow GPU), reveal anyway.
+        setTimeout(function () {
+          if (done) return
+          done = true
+          num.textContent = '100'
+          el.classList.add('is-out')
+          setTimeout(reveal, 780)
+          setTimeout(function () { el.classList.add('is-gone') }, 1500)
+        }, 9000)
+      })()
+    </script>
+    <div id="root"></div>
+    <noscript>
+      <div style="padding: 40px; font-family: system-ui; color: #27287a">
+        <h1>Prime Associates</h1>
+        <p>Design · Print · Brand · Indiranagar, Bengaluru. Call +91 98450 63655 or email prime.a9b@gmail.com.</p>
+      </div>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

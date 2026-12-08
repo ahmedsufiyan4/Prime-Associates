@@ -1,0 +1,217 @@
+import { useEffect, useRef, useState } from 'react'
+import { gsap } from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { process, services, type Service } from '../data/content'
+import type { Prefill } from './PrintLab'
+import { isFinePointer, prefersReducedMotion } from '../lib/env'
+import { setCursor } from '../lib/cursor'
+import { scrollToTarget } from '../lib/scroll'
+import Img from './Img'
+import { ArrowUpRight } from './Icons'
+
+gsap.registerPlugin(ScrollTrigger)
+
+const inkVar = { cyan: 'var(--color-cyan)', magenta: 'var(--color-magenta)', yellow: 'var(--color-yellow)', key: 'var(--color-key)' }
+
+export default function Services() {
+  const section = useRef<HTMLElement>(null)
+  const preview = useRef<HTMLDivElement>(null)
+  const [hover, setHover] = useState<number | null>(null)
+  const [open, setOpen] = useState<number | null>(0)
+  const [fine] = useState(isFinePointer)
+
+  // floating preview that trails the cursor (desktop)
+  useEffect(() => {
+    const el = preview.current
+    if (!el || !fine) return
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.7, ease: 'power3' })
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.7, ease: 'power3' })
+    const rTo = gsap.quickTo(el, 'rotation', { duration: 0.9, ease: 'power3' })
+    let lx = 0
+    const move = (e: PointerEvent) => {
+      xTo(e.clientX)
+      yTo(e.clientY)
+      rTo(gsap.utils.clamp(-12, 12, (e.clientX - lx) * 0.6))
+      lx = e.clientX
+    }
+    window.addEventListener('pointermove', move, { passive: true })
+    return () => window.removeEventListener('pointermove', move)
+  }, [fine])
+
+  useEffect(() => {
+    if (!preview.current) return
+    gsap.to(preview.current, {
+      scale: hover === null ? 0.6 : 1,
+      opacity: hover === null ? 0 : 1,
+      duration: 0.6,
+      ease: 'expo.out',
+    })
+  }, [hover])
+
+  useEffect(() => {
+    const el = section.current
+    if (!el || prefersReducedMotion()) return
+    const ctx = gsap.context(() => {
+      gsap.from('[data-svc-row]', {
+        yPercent: 40,
+        opacity: 0,
+        duration: 1.2,
+        ease: 'expo.out',
+        stagger: 0.07,
+        scrollTrigger: { trigger: '[data-svc-list]', start: 'top 80%' },
+      })
+      gsap.from('[data-step]', {
+        y: 60,
+        opacity: 0,
+        duration: 1.2,
+        ease: 'expo.out',
+        stagger: 0.12,
+        scrollTrigger: { trigger: '[data-steps]', start: 'top 80%' },
+      })
+      gsap.fromTo(
+        '[data-steps-line]',
+        { scaleX: 0 },
+        { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '[data-steps]', start: 'top 75%', end: 'bottom 60%', scrub: true } },
+      )
+    }, el)
+    return () => ctx.revert()
+  }, [])
+
+  // pick the service in the quote form and take the visitor there
+  const quote = (s: Service) => {
+    window.dispatchEvent(new CustomEvent<Prefill>('prime:prefill', { detail: { service: s.quote } }))
+    scrollToTarget('#contact', -40)
+  }
+
+  return (
+    <section id="services" ref={section} className="relative z-[2] py-24 md:py-32" aria-labelledby="services-title">
+      <div className="wrap">
+        <div className="grid gap-8 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-8">
+            <div className="label mb-6 flex items-center gap-3 text-magenta">
+              <span className="text-ink">(02)</span> Services
+            </div>
+            <h2 id="services-title" className="h-section text-ink">
+              Everything your brand touches. <span className="serif-i text-red">Under one roof.</span>
+            </h2>
+          </div>
+        </div>
+
+        <ul data-svc-list className="mt-14 border-t border-line md:mt-20" onMouseLeave={() => setHover(null)}>
+          {services.map((s, i) => {
+            const isOpen = !fine && open === i
+            return (
+              <li key={s.no} data-svc-row className="group relative border-b border-line">
+                <button
+                  type="button"
+                  className="relative isolate grid w-full grid-cols-[auto_1fr_auto] items-center gap-4 py-6 text-left md:grid-cols-[80px_1.3fr_1fr_auto] md:gap-8 md:py-8"
+                  onMouseEnter={() => fine && setHover(i)}
+                  onFocus={() => fine && setHover(i)}
+                  onBlur={() => setHover(null)}
+                  onClick={() => (fine ? quote(s) : setOpen(open === i ? null : i))}
+                  aria-expanded={fine ? undefined : isOpen}
+                  {...(fine
+                    ? {
+                        onPointerEnter: () => setCursor({ label: 'Quote', variant: 'view' }),
+                        onPointerLeave: () => setCursor(null),
+                      }
+                    : {})}
+                >
+                  {/* hover wash */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-[1] origin-bottom scale-y-0 bg-white/70 transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-y-100"
+                  />
+                  <span className="label flex items-center gap-2 text-muted">
+                    <i className="block h-2.5 w-2.5 rounded-[2px]" style={{ background: inkVar[s.ink] }} />
+                    {s.no}
+                  </span>
+                  <span className="display text-[clamp(1.6rem,3.6vw,3.3rem)] text-ink transition-transform duration-700 ease-[var(--ease-out-expo)] md:group-hover:translate-x-4">
+                    {s.title}
+                  </span>
+                  <span className="hidden text-pretty text-[0.95rem] leading-relaxed text-ink-deep/65 md:block">{s.blurb}</span>
+                  <span
+                    className={`grid h-11 w-11 place-items-center rounded-full border border-line text-ink transition-all duration-500 group-hover:rotate-45 group-hover:border-ink group-hover:bg-ink group-hover:text-white md:h-14 md:w-14 ${
+                      isOpen ? 'rotate-45 bg-ink text-white' : ''
+                    }`}
+                  >
+                    <ArrowUpRight className="h-5 w-5" />
+                  </span>
+                </button>
+                {/* mobile accordion */}
+                {!fine && (
+                  <div className={`grid transition-[grid-template-rows] duration-700 ease-[var(--ease-out-expo)] ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+                    <div className="overflow-hidden">
+                      <div className="grid gap-5 pb-8 sm:grid-cols-2">
+                        <Img k={s.image} alt={s.title} sizes="(min-width: 640px) 50vw, 100vw" ratio={false} className="aspect-[4/3] w-full rounded-2xl object-cover" />
+                        <div>
+                          <p className="text-pretty leading-relaxed text-ink-deep/75">{s.blurb}</p>
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            {s.tags.map((t) => (
+                              <span key={t} className="rounded-full border border-line px-3 py-1 text-xs text-ink">
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+                          <button type="button" onClick={() => quote(s)} className="btn btn-ink mt-6 !py-3 text-sm">
+                            Get a quote
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+
+        {/* How it works */}
+        <div data-steps className="relative mt-24 md:mt-32">
+          <div className="label mb-10 flex items-center gap-3 text-ink">
+            How it works
+            <span className="h-px flex-1 bg-line" />
+          </div>
+          <div data-steps-line className="absolute left-0 right-0 top-[86px] hidden h-[2px] origin-left bg-gradient-to-r from-cyan via-magenta to-yellow md:block" />
+          <ol className="grid gap-10 sm:grid-cols-2 md:grid-cols-4 md:gap-8">
+            {process.map((p, i) => (
+              <li data-step key={p.no} className="relative md:pt-12">
+                <span
+                  className="absolute -top-1 left-0 hidden h-4 w-4 rounded-full border-2 border-paper md:block"
+                  style={{ background: ['var(--color-cyan)', 'var(--color-magenta)', 'var(--color-yellow)', 'var(--color-ink)'][i] }}
+                />
+                <div className="label text-muted">Step {p.no}</div>
+                <h3 className="display mt-2 text-3xl text-ink">{p.title}</h3>
+                <p className="mt-3 max-w-[28ch] text-pretty text-[0.95rem] leading-relaxed text-ink-deep/70">{p.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      {/* floating preview */}
+      {fine && (
+        <div ref={preview} className="pointer-events-none fixed left-0 top-0 z-40 opacity-0" aria-hidden="true">
+          <div className="-ml-[150px] -mt-[190px] h-[240px] w-[300px] overflow-hidden rounded-2xl shadow-[0_40px_80px_-30px_rgb(21_22_74/0.5)] ring-1 ring-white/50 xl:-ml-[170px] xl:h-[280px] xl:w-[340px]">
+            {services.map((s, i) => (
+              <div
+                key={s.no}
+                className="absolute inset-0 transition-[clip-path] duration-700 ease-[var(--ease-out-expo)]"
+                style={{ clipPath: hover === i ? 'inset(0 0 0 0)' : 'inset(100% 0 0 0)', zIndex: hover === i ? 2 : 1 }}
+              >
+                <Img k={s.image} alt="" sizes="340px" ratio={false} className="h-full w-full object-cover" />
+                <div className="absolute bottom-3 left-3 flex gap-1.5">
+                  {s.tags.map((t) => (
+                    <span key={t} className="rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-medium text-ink backdrop-blur">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}

@@ -1,0 +1,39 @@
+name: Promote develop to main
+
+# Fast-forwards main to develop. Fails (and changes nothing) if main has
+# commits that develop doesn't, so main only ever receives tested develop history.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promote-main
+  cancel-in-progress: false
+
+jobs:
+  fast-forward:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Fast-forward main to develop
+        run: |
+          git fetch origin develop
+          if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/develop)" ]; then
+            echo "main is already at develop. Nothing to promote."
+            exit 0
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/develop; then
+            echo "::error::main has commits that aren't on develop, so it can't be fast-forwarded. Get those commits into develop first."
+            git log --oneline origin/develop..HEAD
+            exit 1
+          fi
+          echo "Promoting these commits:"
+          git log --oneline HEAD..origin/develop
+          git push origin origin/develop:refs/heads/main

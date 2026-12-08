@@ -1,59 +1,55 @@
-# Prime Associates Website
+# Prime Associates — website
 
-## Overview
-Prime Associates is a professional printing service provider. This project is a responsive and user-friendly website designed to showcase their services and enable customers to request quotes for their printing needs.
+Design, print & branding studio in Indiranagar, Bengaluru.
 
-## Features
-- **Responsive Design**: Ensures accessibility across different devices.
-- **Service Listings**: Displays various printing services with descriptions.
-- **Quote Request Form**: Allows customers to submit inquiries for service estimates.
-- **Contact Section**: Provides direct contact information and a Google Maps link for easy navigation.
-- **Interactive UI**: Utilizes Bootstrap for enhanced styling and responsiveness.
+The whole site is built around one idea: **a print shop**. The background is a live halftone
+screen that picks up ink as you move; the hero is a real ID card on a lanyard you can drag and
+flip; the values section is a job separated into C, M, Y and K plates that lock into register
+as you scroll.
 
-## Technologies Used
-- **HTML5**: Structure and content of the website.
-- **CSS3**: Custom styling and animations.
-- **Bootstrap 5**: Responsive design and UI components.
-- **JavaScript**: Client-side scripting for form handling.
-- **EmailJS**: Enables email-based quote requests.
+## Run it
 
-## Installation
-1. Clone the repository:
-   ```sh
-   git clone https://github.com/your-username/prime-associates.git
-   ```
-2. Navigate to the project folder:
-   ```sh
-   cd prime-associates
-   ```
-3. Open `index.html` in a browser.
-
-## Usage
-- Navigate to different sections using the navbar.
-- Click **Get a Quote** to request a service estimate.
-- Fill out and submit the contact form.
-
-## Folder Structure
-```
-prime-associates/
-│-- index.html          # Main HTML file
-│-- style.css           # Custom styling
-│-- script.js           # JavaScript for form handling
-│-- img/                # Images and assets
-│-- README.md           # Project documentation
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # type-check + production build into dist/
+npm run preview    # serve the production build
 ```
 
-## Live Demo
-[View Project](https://your-live-demo-link.com)
+## Stack
+
+- Vite + React 19 + TypeScript
+- Tailwind CSS 4 (tokens live in `src/styles/index.css`)
+- three.js / React Three Fiber / drei — hero lanyard, Print Lab products
+- Custom WebGL halftone background (`src/three/halftone.ts`)
+- GSAP + ScrollTrigger + SplitText, Lenis smooth scrolling
+- EmailJS for the quote form (same service/template as the old site)
+
+## Where things are
+
+| What | Where |
+| --- | --- |
+| Copy, services, clients, projects, contact details | `src/data/content.ts` |
+| Sections | `src/components/*.tsx` |
+| 3D (lanyard, product stage, card/strap textures) | `src/three/` |
+| Optimised images, plates, video | `public/media/` (generated) |
+
+## Adding or changing work photos
+
+Originals live in `works/`. The media script resizes them to WebP, builds blur placeholders and
+writes `src/data/media.json`:
+
+```bash
+npm run media
+```
+
+Add a new photo by adding a line to `JOBS` in `scripts/build-media.mjs`, run the script, then use
+its slug in `src/data/content.ts`.
+
+## Old site
+
+The 2024 version is kept untouched in `legacy/`.
 
 ## Contributing
-Contributions are welcome! If you’d like to improve the project:
-1. Fork the repository.
-2. Create a new branch (`git checkout -b feature-branch`).
-3. Commit your changes (`git commit -m 'Add new feature'`).
-4. Push to the branch (`git push origin feature-branch`).
-5. Open a pull request.
 
-## License
-This project is licensed under the [MIT License](LICENSE).
-
+Work happens on feature branches off `develop`. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a PR.
