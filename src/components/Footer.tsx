@@ -105,7 +105,7 @@ export default function Footer() {
           </div>
 
           <div className="md:col-span-3">
-            <div className="label mb-5 text-white/45">Studio</div>
+            <div className="label mb-5 text-white/45">Office</div>
             <address className="not-italic leading-relaxed text-white/85">
               {contact.addressLines.map((l) => (
                 <span key={l} className="block">

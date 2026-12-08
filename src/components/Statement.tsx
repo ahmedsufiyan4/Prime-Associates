@@ -7,7 +7,7 @@ import { prefersReducedMotion } from '../lib/env'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const TEXT = 'We’re Prime Associates, a one-roof print studio in Indiranagar. We design, print and finish everything your brand touches.'.split(' ')
+const TEXT = 'We’re Prime Associates, a one-roof print office in Indiranagar. We design, print and finish everything your brand touches.'.split(' ')
 
 /** A fanned "proof deck" of real jobs: what we make, shown rather than counted. */
 const deck: { k: MediaKey; label: string; ink: string; rot: number }[] = [
@@ -48,10 +48,10 @@ export default function Statement() {
   }, [])
 
   return (
-    <section ref={ref} className="relative z-[2] py-24 md:py-36" aria-labelledby="studio-title">
+    <section ref={ref} className="relative z-[2] overflow-x-clip py-24 md:py-36" aria-labelledby="studio-title">
       <div className="wrap">
         <div className="label mb-8 flex items-center gap-3 text-magenta md:mb-12">
-          <span className="text-ink">(01)</span> The studio
+          <span className="text-ink">(01)</span> The office
         </div>
         <h2 id="studio-title" className="sr-only">
           About Prime Associates

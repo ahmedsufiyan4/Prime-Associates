@@ -158,8 +158,9 @@ function Ribbon({ points, texture }: { points: THREE.Vector3[]; texture: THREE.T
       tmp.side.crossVectors(tmp.t, tmp.z).normalize().multiplyScalar(width / 2)
       pos.setXYZ(i * 2, tmp.p.x - tmp.side.x, tmp.p.y - tmp.side.y, tmp.p.z - tmp.side.z)
       pos.setXYZ(i * 2 + 1, tmp.p.x + tmp.side.x, tmp.p.y + tmp.side.y, tmp.p.z + tmp.side.z)
-      uv.setXY(i * 2, u * repeat, 0)
-      uv.setXY(i * 2 + 1, u * repeat, 1)
+      // the strap's text runs down the strap; its top edge (v = 1) goes on the +x side so it reads unmirrored
+      uv.setXY(i * 2, u * repeat, 1)
+      uv.setXY(i * 2 + 1, u * repeat, 0)
     }
     pos.needsUpdate = true
     uv.needsUpdate = true

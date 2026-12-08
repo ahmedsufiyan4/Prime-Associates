@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
@@ -196,6 +196,103 @@ function Portrait() {
   )
 }
 
+type Box = { x: number; y: number; w: number; h: number }
+
+/**
+ * Jameel's signature. As the note scrolls up it writes itself large across the screen,
+ * left to right, then shrinks down into its place beside his name.
+ */
+function Signature() {
+  const slot = useRef<HTMLDivElement>(null)
+  const svg = useRef<SVGSVGElement>(null)
+  const text = useRef<SVGTextElement>(null)
+  const sweep = useRef<SVGRectElement>(null)
+  const [box, setBox] = useState<Box | null>(null)
+
+  // measure the ink once the font is in, so the viewBox hugs the signature
+  useEffect(() => {
+    let alive = true
+    document.fonts.load('100px "Mrs Saint Delafield"').then(() => {
+      const t = text.current
+      if (!alive || !t) return
+      const b = t.getBBox()
+      const pad = 10
+      setBox({ x: b.x - pad, y: b.y - pad, w: b.width + pad * 2, h: b.height + pad * 2 })
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  useEffect(() => {
+    const s = slot.current
+    const g = svg.current
+    const t = text.current
+    const r = sweep.current
+    if (!box || !s || !g || !t || !r) return
+    if (prefersReducedMotion()) return
+    const ctx = gsap.context(() => {
+      // the big pose: ~90% of the screen wide, centred, just above the signature's own spot
+      const big = () => {
+        const sr = s.getBoundingClientRect()
+        const vw = document.documentElement.clientWidth
+        const bw = Math.min(vw * 0.9, 1200)
+        const scale = bw / sr.width
+        return { x: (vw - bw) / 2 - sr.left, y: sr.height / 2 - (sr.height * scale) / 2 - window.innerHeight * 0.05, scale }
+      }
+      gsap.set(g, { transformOrigin: '0 0' })
+      gsap.set(t, { strokeDasharray: 1800, strokeDashoffset: 1800, fillOpacity: 0 })
+      gsap.set(r, { attr: { width: 0 } })
+      gsap
+        .timeline({ scrollTrigger: { trigger: s, start: 'top 98%', end: 'top 45%', scrub: 0.6, invalidateOnRefresh: true } })
+        // written across the screen, left to right
+        .to(r, { attr: { width: box.w }, duration: 0.6, ease: 'none' }, 0)
+        .to(t, { strokeDashoffset: 0, duration: 0.6, ease: 'none' }, 0)
+        .to(t, { fillOpacity: 1, duration: 0.25, ease: 'none' }, 0.45)
+        // then it settles beside the name
+        .fromTo(
+          g,
+          { x: () => big().x, y: () => big().y, scale: () => big().scale },
+          { x: 0, y: 0, scale: 1, duration: 0.4, ease: 'power2.inOut' },
+          0.6,
+        )
+    }, s)
+    return () => ctx.revert()
+  }, [box])
+
+  return (
+    <div ref={slot} className="relative z-10 h-12 shrink-0 sm:h-16 md:h-24" style={{ aspectRatio: box ? box.w / box.h : 3.4 }}>
+      <svg
+        ref={svg}
+        viewBox={box ? `${box.x} ${box.y} ${box.w} ${box.h}` : '0 -100 500 150'}
+        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+        style={{ visibility: box ? 'visible' : 'hidden' }}
+        role="img"
+        aria-label="Signed, Jameel Ahmed"
+      >
+        <defs>
+          <clipPath id="sig-sweep">
+            <rect ref={sweep} x={box?.x ?? 0} y={box?.y ?? -100} width={box?.w ?? 500} height={box?.h ?? 150} />
+          </clipPath>
+        </defs>
+        <text
+          ref={text}
+          x="0"
+          y="0"
+          clipPath="url(#sig-sweep)"
+          fill="#27287a"
+          stroke="#27287a"
+          strokeWidth="0.9"
+          strokeLinejoin="round"
+          style={{ fontFamily: 'var(--font-hand)', fontSize: 100 }}
+        >
+          Jameel Ahmed
+        </text>
+      </svg>
+    </div>
+  )
+}
+
 const pillars = ['Honest pricing', 'Deadlines kept', 'Every job checked twice', 'One roof, start to finish']
 
 export default function About() {
@@ -227,14 +324,6 @@ export default function About() {
         ease: 'expo.out',
         scrollTrigger: { trigger: '[data-about-body]', start: 'top 80%' },
       })
-      const sig = el.querySelector<SVGTextElement>('[data-sig]')
-      if (sig) {
-        gsap.set(sig, { strokeDasharray: 1400, strokeDashoffset: 1400, fillOpacity: 0 })
-        gsap
-          .timeline({ scrollTrigger: { trigger: sig, start: 'top 85%' } })
-          .to(sig, { strokeDashoffset: 0, duration: 2.6, ease: 'power2.inOut' })
-          .to(sig, { fillOpacity: 1, duration: 0.8 }, '-=0.6')
-      }
       gsap.from('[data-pillar]', {
         scale: 0.8,
         opacity: 0,
@@ -274,21 +363,9 @@ export default function About() {
               </p>
               <p data-about-p>Thank you for being part of our story.</p>
             </div>
-            <footer className="mt-10 flex flex-wrap items-end gap-x-8 gap-y-2">
-              <svg viewBox="0 0 420 120" className="h-20 w-auto md:h-24" role="img" aria-label="Signed, Jameel Ahmed">
-                <text
-                  data-sig
-                  x="6"
-                  y="86"
-                  fill="#27287a"
-                  stroke="#27287a"
-                  strokeWidth="1.2"
-                  style={{ font: '600 84px var(--font-hand)' }}
-                >
-                  Jameel Ahmed
-                </text>
-              </svg>
-              <div className="pb-4">
+            <footer className="mt-10 flex items-end gap-4 md:gap-6">
+              <Signature />
+              <div className="min-w-0 pb-1 md:pb-4">
                 <cite className="not-italic">
                   <span className="block font-semibold text-ink">Jameel Ahmed</span>
                   <span className="text-sm text-muted">Proprietor · Indiranagar, Bengaluru</span>
