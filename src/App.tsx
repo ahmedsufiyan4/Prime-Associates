@@ -6,7 +6,6 @@ import Cursor from './components/Cursor'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import Ribbon from './components/Ribbon'
-import Statement from './components/Statement'
 import Services from './components/Services'
 import PrintLab from './components/PrintLab'
 import Values from './components/Values'
@@ -69,7 +68,6 @@ export default function App() {
       <main id="main">
         <Hero />
         <Ribbon />
-        <Statement />
         <Services />
         <PrintLab />
         <Values />

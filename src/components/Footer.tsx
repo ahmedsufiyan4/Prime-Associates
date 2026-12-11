@@ -15,15 +15,40 @@ function useISTClock() {
   return now
 }
 
+/** Sizes the wordmark so it always spans the full width of the page, never clipping a letter. */
+function useFitText(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current
+    const box = el?.parentElement
+    if (!el || !box) return
+    const fit = () => {
+      el.style.fontSize = '100px'
+      const w = el.getBoundingClientRect().width
+      if (w) el.style.fontSize = `${(99.5 * box.clientWidth) / w}px`
+    }
+    fit()
+    document.fonts.ready.then(fit)
+    const ro = new ResizeObserver(fit)
+    ro.observe(box)
+    window.addEventListener('prime:fontchange', fit)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('prime:fontchange', fit)
+    }
+  }, [ref])
+}
+
 export default function Footer() {
   const root = useRef<HTMLElement>(null)
+  const wordRef = useRef<HTMLSpanElement>(null)
+  useFitText(wordRef)
   const time = useISTClock()
 
   useEffect(() => {
     const el = root.current
     if (!el || prefersReducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('[data-wordmark] span', {
+      gsap.from('[data-wordmark] span span', {
         yPercent: 110,
         duration: 1.4,
         ease: 'expo.out',
@@ -131,14 +156,17 @@ export default function Footer() {
               </span>
             </div>
           </div>
+
         </div>
 
-        <h2 id="footer-title" data-wordmark className="display mt-20 select-none overflow-hidden whitespace-nowrap text-center text-[clamp(2.4rem,10.4vw,11rem)] leading-[0.9] tracking-tight text-white md:mt-28">
-          {word.split('').map((ch, i) => (
-            <span key={i} className="inline-block" style={{ whiteSpace: 'pre' }}>
-              {ch}
-            </span>
-          ))}
+        <h2 id="footer-title" data-wordmark className="display mt-20 select-none overflow-hidden whitespace-nowrap pb-[0.06em] leading-[0.9] tracking-tight text-white md:mt-28">
+          <span ref={wordRef} className="inline-block">
+            {word.split('').map((ch, i) => (
+              <span key={i} className="inline-block" style={{ whiteSpace: 'pre' }}>
+                {ch}
+              </span>
+            ))}
+          </span>
         </h2>
 
         <div className="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 text-sm text-white/55 md:flex-row md:items-center md:justify-between">
@@ -146,7 +174,10 @@ export default function Footer() {
             <RegMark className="h-4 w-4 text-white/40" />
             <span>© {new Date().getFullYear()} Prime Associates, Bengaluru. Quality. Precision. Perfection.</span>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href="https://syniqstudio.co" target="_blank" rel="noopener" className="hover:text-white">
+              Designed by <span className="link-sweep font-medium text-white/80">Syniq Studio</span>
+            </a>
             <a href={contact.mapsHref} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-white">
               Directions <ArrowUpRight className="h-3.5 w-3.5" />
             </a>

@@ -78,9 +78,6 @@ export default function Clients() {
     <section id="clients" className="relative z-[2] overflow-hidden py-24 md:py-36" aria-labelledby="clients-title">
       <div className="wrap mb-12 flex flex-col gap-6 md:mb-16 md:flex-row md:items-end md:justify-between">
         <div>
-          <div className="label mb-6 flex items-center gap-3 text-magenta">
-            <span className="text-ink">(06)</span> Clients
-          </div>
           <h2 id="clients-title" className="h-section max-w-[14ch] text-ink">
             Trusted by teams <span className="serif-i text-red">&amp; classrooms.</span>
           </h2>

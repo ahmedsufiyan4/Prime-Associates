@@ -211,6 +211,7 @@ function Turntable({ product, name, tagline, ink, logo, fullColour, dragRef }: S
   const outer = useRef<THREE.Group>(null)
   const inner = useRef<THREE.Group>(null)
   const [shown, setShown] = useState(product)
+  const shownRef = useRef(product)
   const colourLogo = !!logo && fullColour
   // a full-colour logo carries its own colours, so the print layer stays neutral
   const look = useMemo<Look>(
@@ -222,18 +223,25 @@ function Turntable({ product, name, tagline, ink, logo, fullColour, dragRef }: S
     [name, tagline, logo, colourLogo, ink],
   )
 
-  // swap products with a little scale/spin transition
+  // Swap products with a little scale transition. This only depends on `product`: when it also
+  // depended on `shown`, the re-render from setShown killed the grow-back tween part-way, so every
+  // swap left the model a little smaller until it vanished.
   useEffect(() => {
     const g = outer.current
-    if (!g || product === shown) return
+    if (!g) return
     const tl = gsap.timeline()
-    tl.to(g.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.35, ease: 'back.in(2)' })
-      .add(() => setShown(product))
-      .to(g.scale, { x: 1, y: 1, z: 1, duration: 0.8, ease: 'elastic.out(1, 0.6)' })
+    if (product !== shownRef.current) {
+      tl.to(g.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.35, ease: 'back.in(2)' }).add(() => {
+        shownRef.current = product
+        setShown(product)
+      })
+    }
+    // always finish at full size, even if a previous swap was interrupted mid-way
+    tl.to(g.scale, { x: 1, y: 1, z: 1, duration: 0.8, ease: 'elastic.out(1, 0.6)' })
     return () => {
       tl.kill()
     }
-  }, [product, shown])
+  }, [product])
 
   useFrame((state, delta) => {
     const d = dragRef.current

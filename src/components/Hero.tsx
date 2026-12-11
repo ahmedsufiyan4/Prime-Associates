@@ -107,14 +107,14 @@ export default function Hero() {
               <i />
               <i />
             </span>
-            Design · Print · Brand · Bengaluru
+            Design · Print · Brand
           </div>
 
           <h1
             ref={title}
             className="hero-title display text-ink"
             style={{ ['--reg' as string]: 1 }}
-            aria-label="Your brand, printed on everything."
+            aria-label="Your brand, printed on anything."
           >
             <span aria-hidden="true" className="block overflow-hidden pb-[0.06em]" data-line>
               Your brand,
@@ -124,7 +124,7 @@ export default function Hero() {
             </span>
             <span aria-hidden="true" className="block overflow-hidden pb-[0.12em]">
               <span data-line className="serif-i text-red">
-                everything.
+                anything.
               </span>
             </span>
           </h1>
@@ -172,18 +172,18 @@ export default function Hero() {
 
       <style>{`
         .hero-title{
-          font-size: clamp(3.3rem, 10.4vw, 9.6rem);
+          font-size: calc(var(--hero-k, 1) * clamp(3.3rem, 10.4vw, 9.6rem));
           line-height: .9;
           text-shadow:
             calc(var(--reg) * -0.06em) calc(var(--reg) * 0.03em) 0 rgb(0 145 233 / calc(var(--reg) * .9)),
             calc(var(--reg) * 0.05em) calc(var(--reg) * -0.04em) 0 rgb(226 24 122 / calc(var(--reg) * .85)),
             calc(var(--reg) * 0.02em) calc(var(--reg) * 0.06em) 0 rgb(249 231 10 / calc(var(--reg) * .95));
         }
-        @media (min-width: 1024px){ .hero-title{ font-size: clamp(4.2rem, min(8.4vw, 15svh), 9.6rem); } }
+        @media (min-width: 1024px){ .hero-title{ font-size: calc(var(--hero-k, 1) * clamp(4.2rem, min(8.4vw, 15svh), 9.6rem)); } }
         .hero-title .serif-i{ font-size: 1.08em; letter-spacing: -0.02em; padding-right: .06em }
         .hero-char{ will-change: transform }
         @media (max-width: 1023px){
-          .hero-title{ font-size: clamp(2.8rem, min(13.5vw, 16svh), 7rem) }
+          .hero-title{ font-size: calc(var(--hero-k, 1) * clamp(2.8rem, min(13.5vw, 16svh), 7rem)) }
         }
       `}</style>
     </section>
