@@ -17,7 +17,7 @@ export default function Services() {
   const section = useRef<HTMLElement>(null)
   const preview = useRef<HTMLDivElement>(null)
   const [hover, setHover] = useState<number | null>(null)
-  const [open, setOpen] = useState<number | null>(0)
+  const [open, setOpen] = useState<number | null>(null)
   const [fine] = useState(isFinePointer)
 
   // floating preview that trails the cursor (desktop)
@@ -28,14 +28,31 @@ export default function Services() {
     const yTo = gsap.quickTo(el, 'y', { duration: 0.7, ease: 'power3' })
     const rTo = gsap.quickTo(el, 'rotation', { duration: 0.9, ease: 'power3' })
     let lx = 0
+    let px = -1
+    let py = -1
     const move = (e: PointerEvent) => {
+      px = e.clientX
+      py = e.clientY
       xTo(e.clientX)
       yTo(e.clientY)
       rTo(gsap.utils.clamp(-12, 12, (e.clientX - lx) * 0.6))
       lx = e.clientX
     }
+    // Scrolling with a still mouse fires no mouseleave, so the preview used to ride along into the
+    // next sections. On scroll, look at what is under the pointer now and follow that instead.
+    const onScroll = () => {
+      if (px < 0) return
+      const row = document.elementFromPoint(px, py)?.closest<HTMLElement>('[data-svc-row]')
+      const list = section.current?.querySelector('[data-svc-list]')
+      const i = row && list?.contains(row) ? [...list.children].indexOf(row) : -1
+      setHover(i >= 0 ? i : null)
+    }
     window.addEventListener('pointermove', move, { passive: true })
-    return () => window.removeEventListener('pointermove', move)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [fine])
 
   useEffect(() => {
@@ -60,21 +77,50 @@ export default function Services() {
         stagger: 0.07,
         scrollTrigger: { trigger: '[data-svc-list]', start: 'top 80%' },
       })
-      gsap.from('[data-step]', {
-        y: 60,
-        opacity: 0,
-        duration: 1.2,
-        ease: 'expo.out',
-        stagger: 0.12,
-        scrollTrigger: { trigger: '[data-steps]', start: 'top 80%' },
-      })
-      gsap.fromTo(
-        '[data-steps-line]',
-        { scaleX: 0 },
-        { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '[data-steps]', start: 'top 75%', end: 'bottom 60%', scrub: true } },
-      )
     }, el)
-    return () => ctx.revert()
+    const mm = gsap.matchMedia()
+    // desktop: the four steps rise together while a CMY rule draws across them
+    mm.add(
+      '(min-width: 768px)',
+      () => {
+        gsap.from('[data-step]', {
+          y: 60,
+          opacity: 0,
+          duration: 1.2,
+          ease: 'expo.out',
+          stagger: 0.12,
+          scrollTrigger: { trigger: '[data-steps]', start: 'top 80%' },
+        })
+        gsap.fromTo(
+          '[data-steps-line]',
+          { scaleX: 0 },
+          { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '[data-steps]', start: 'top 75%', end: 'bottom 60%', scrub: true } },
+        )
+      },
+      el,
+    )
+    // phones: the steps are stacked, so the ink runs down a rule beside them and
+    // each step inks in (dot, number, text) as the rule reaches it
+    mm.add(
+      '(max-width: 767px)',
+      () => {
+        gsap.fromTo(
+          '[data-steps-vline]',
+          { scaleY: 0 },
+          { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '[data-steps] ol', start: 'top 70%', end: 'bottom 70%', scrub: 0.4 } },
+        )
+        gsap.utils.toArray<HTMLElement>('[data-step]').forEach((step) => {
+          const tl = gsap.timeline({ scrollTrigger: { trigger: step, start: 'top 72%', toggleActions: 'play none none reverse' } })
+          tl.fromTo(step.querySelector('[data-step-dot]'), { scale: 0 }, { scale: 1, duration: 0.6, ease: 'back.out(3)' }, 0)
+            .fromTo(step.querySelector('[data-step-body]'), { x: 24, opacity: 0.15 }, { x: 0, opacity: 1, duration: 0.9, ease: 'expo.out' }, 0)
+        })
+      },
+      el,
+    )
+    return () => {
+      ctx.revert()
+      mm.revert()
+    }
   }, [])
 
   // pick the service in the quote form and take the visitor there
@@ -88,9 +134,6 @@ export default function Services() {
       <div className="wrap">
         <div className="grid gap-8 md:grid-cols-12 md:items-end">
           <div className="md:col-span-8">
-            <div className="label mb-6 flex items-center gap-3 text-magenta">
-              <span className="text-ink">(02)</span> Services
-            </div>
             <h2 id="services-title" className="h-section text-ink">
               Everything your brand touches. <span className="serif-i text-red">Under one roof.</span>
             </h2>
@@ -173,18 +216,34 @@ export default function Services() {
             <span className="h-px flex-1 bg-line" />
           </div>
           <div data-steps-line className="absolute left-0 right-0 top-[86px] hidden h-[2px] origin-left bg-gradient-to-r from-cyan via-magenta to-yellow md:block" />
-          <ol className="grid gap-10 sm:grid-cols-2 md:grid-cols-4 md:gap-8">
-            {process.map((p, i) => (
-              <li data-step key={p.no} className="relative md:pt-12">
-                <span
-                  className="absolute -top-1 left-0 hidden h-4 w-4 rounded-full border-2 border-paper md:block"
-                  style={{ background: ['var(--color-cyan)', 'var(--color-magenta)', 'var(--color-yellow)', 'var(--color-ink)'][i] }}
-                />
-                <div className="label text-muted">Step {p.no}</div>
-                <h3 className="display mt-2 text-3xl text-ink">{p.title}</h3>
-                <p className="mt-3 max-w-[28ch] text-pretty text-[0.95rem] leading-relaxed text-ink-deep/70">{p.text}</p>
-              </li>
-            ))}
+          <ol className="relative grid gap-10 pl-9 md:grid-cols-4 md:gap-8 md:pl-0">
+            {/* phones: the rule runs down beside the steps */}
+            <span aria-hidden="true" className="absolute bottom-2 left-[7px] top-2 w-[2px] rounded-full bg-line md:hidden" />
+            <span
+              aria-hidden="true"
+              data-steps-vline
+              className="absolute bottom-2 left-[7px] top-2 w-[2px] origin-top rounded-full bg-gradient-to-b from-cyan via-magenta to-yellow md:hidden"
+            />
+            {process.map((p, i) => {
+              const c = ['var(--color-cyan)', 'var(--color-magenta)', 'var(--color-yellow)', 'var(--color-ink)'][i]
+              return (
+                <li data-step key={p.no} className="relative md:pt-12">
+                  <span
+                    data-step-dot
+                    className="absolute -left-9 top-0.5 block h-4 w-4 rounded-full border-2 border-paper shadow-[0_0_0_4px_rgb(250_248_244)] md:-top-1 md:left-0 md:shadow-none"
+                    style={{ background: c }}
+                  />
+                  <div data-step-body>
+                    <div className="label flex items-center gap-2 text-muted">
+                      Step {p.no}
+                      <i className="block h-[3px] w-6 rounded-full md:hidden" style={{ background: c }} />
+                    </div>
+                    <h3 className="display mt-2 text-3xl text-ink">{p.title}</h3>
+                    <p className="mt-3 max-w-[28ch] text-pretty text-[0.95rem] leading-relaxed text-ink-deep/70">{p.text}</p>
+                  </div>
+                </li>
+              )
+            })}
           </ol>
         </div>
       </div>
@@ -192,7 +251,7 @@ export default function Services() {
       {/* floating preview */}
       {fine && (
         <div ref={preview} className="pointer-events-none fixed left-0 top-0 z-40 opacity-0" aria-hidden="true">
-          <div className="-ml-[150px] -mt-[190px] h-[240px] w-[300px] overflow-hidden rounded-2xl shadow-[0_40px_80px_-30px_rgb(21_22_74/0.5)] ring-1 ring-white/50 xl:-ml-[170px] xl:h-[280px] xl:w-[340px]">
+          <div className="relative -ml-[150px] -mt-[190px] h-[240px] w-[300px] overflow-hidden rounded-2xl shadow-[0_40px_80px_-30px_rgb(21_22_74/0.5)] ring-1 ring-white/50 xl:-ml-[170px] xl:h-[280px] xl:w-[340px]">
             {services.map((s, i) => (
               <div
                 key={s.no}

@@ -74,9 +74,6 @@ export default function Values() {
   return (
     <section id="values" ref={section} className="relative z-[2] overflow-x-clip pt-24 md:pt-32" aria-labelledby="values-title">
       <div className="wrap">
-        <div className="label mb-6 flex items-center gap-3 text-magenta">
-          <span className="text-ink">(04)</span> What we stand for
-        </div>
         <h2 id="values-title" className="h-section max-w-[16ch] text-ink">
           Every print starts as four colours. <span className="serif-i text-red">Ours start with four promises.</span>
         </h2>

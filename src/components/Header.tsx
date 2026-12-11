@@ -57,7 +57,14 @@ export default function Header() {
     return () => io.disconnect()
   }, [])
 
-  // Sliding pill behind the active link
+  // Sliding pill behind the active link (measured again when the typeface changes)
+  const [fontTick, setFontTick] = useState(0)
+  useEffect(() => {
+    const bump = () => setFontTick((n) => n + 1)
+    window.addEventListener('prime:fontchange', bump)
+    document.fonts.ready.then(bump)
+    return () => window.removeEventListener('prime:fontchange', bump)
+  }, [])
   useEffect(() => {
     const pill = pillRef.current
     const wrap = navRef.current
@@ -68,7 +75,7 @@ export default function Header() {
       return
     }
     gsap.to(pill, { x: link.offsetLeft, width: link.offsetWidth, opacity: 1, duration: 0.6, ease: 'expo.out' })
-  }, [active])
+  }, [active, fontTick])
 
   // Mobile menu animation
   useEffect(() => {
@@ -116,7 +123,7 @@ export default function Header() {
             onClick={go('#top')}
             aria-label="Prime Associates, back to top"
             className={`relative z-10 -ml-2.5 shrink-0 rounded-2xl px-2.5 py-1.5 transition-all duration-500 ${
-              scrolled && !open ? 'bg-white/80 shadow-[0_10px_30px_-15px_rgb(21_22_74/0.3)] backdrop-blur-md' : ''
+              scrolled && !open ? 'glass' : 'border border-transparent'
             }`}
           >
             <img src="/media/brand/logo.webp" alt="Prime Associates" width={734} height={456} className="h-[34px] w-auto md:h-[42px]" />
@@ -125,7 +132,7 @@ export default function Header() {
           <nav
             aria-label="Primary"
             className={`hidden rounded-full border p-1.5 transition-all duration-500 lg:block ${
-              scrolled ? 'border-line bg-white/70 shadow-[0_10px_30px_-15px_rgb(21_22_74/0.25)] backdrop-blur-md' : 'border-transparent'
+              scrolled ? 'glass' : 'border-transparent'
             }`}
           >
             <div ref={navRef} className="relative flex items-center">
@@ -158,7 +165,7 @@ export default function Header() {
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? 'Close menu' : 'Open menu'}
-              className="relative z-[60] grid h-12 w-12 place-items-center rounded-full border border-line bg-white/85 backdrop-blur-md lg:hidden"
+              className="glass relative z-[60] grid h-12 w-12 place-items-center rounded-full lg:hidden"
             >
               <span className="relative block h-3 w-5">
                 <span

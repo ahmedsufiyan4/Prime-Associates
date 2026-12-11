@@ -24,13 +24,9 @@ export const contact = {
   email: 'prime.a9b@gmail.com',
   emailHref: 'mailto:prime.a9b@gmail.com',
   addressLines: ['No. 873, Dar-ul-Noor, Ground Floor', '14th B Cross Road, Opp. Brahma Kumaris', 'Indiranagar 2nd Stage', 'Bengaluru 560038'],
-  mapsHref:
-    'https://www.google.com/maps/search/?api=1&query=' +
-    encodeURIComponent('873 14th B Cross Road Indiranagar 2nd Stage Bengaluru 560038'),
-  mapsEmbed:
-    'https://www.google.com/maps?q=' +
-    encodeURIComponent('14th B Cross Road, Indiranagar 2nd Stage, Bengaluru 560038') +
-    '&z=16&output=embed',
+  // Prime Associates' own Google business profile (place 12.974946, 77.6348486)
+  mapsHref: 'https://maps.google.com/?cid=697720880184645341',
+  mapsEmbed: 'https://maps.google.com/maps?q=12.974946,77.6348486&z=17&output=embed',
 }
 
 export const nav = [
@@ -194,15 +190,11 @@ export type Project = {
 
 export const featured = {
   client: 'Startek × Humana',
-  title: 'A workplace that wears the brand',
-  text: 'An entire office floor, designed, printed and installed.',
-  scope: ['Wall graphics', 'Pillar wraps', 'Reception signage', 'Values walls'],
+  text: 'Offices, events, merchandise and signage. Designed, printed and installed by one team.',
   slides: [
     { key: 'humana-lobby' as MediaKey, caption: 'Reception & lobby signage' },
-    { key: 'humana-wall-wide' as MediaKey, caption: 'Panoramic culture wall' },
     { key: 'humana-pillars' as MediaKey, caption: 'Pillar wraps across the floor' },
     { key: 'humana-wall-values' as MediaKey, caption: 'Values & mission wall' },
-    { key: 'humana-pillars-close' as MediaKey, caption: 'Poster-grade pillar panels' },
     { key: 'humana-entrance-wall' as MediaKey, caption: 'Entrance feature wall' },
   ],
 }
@@ -228,15 +220,6 @@ export const projects: Project[] = [
     span: 'wide',
   },
   {
-    id: 'startek',
-    client: 'Startek',
-    title: '#StartekLife merchandise',
-    scope: ['Lanyards', 'Diaries', 'Mugs', 'Apparel'],
-    cover: 'startek-diary',
-    gallery: ['startek-diary', 'startek-lanyard-yellow', 'startek-lanyard-blue', 'startek-mug', 'startek-tshirt', 'startek-womens-day', 'startek-badge-design'],
-    span: 'tall',
-  },
-  {
     id: 'scps',
     client: 'Silicon City Public School',
     title: 'Sports Meet 2026 & school kits',
@@ -244,6 +227,15 @@ export const projects: Project[] = [
     cover: 'scps-cap',
     gallery: ['scps-cap', 'scps-bag', 'scps-workbook-design', 'id-cards'],
     span: 'square',
+  },
+  {
+    id: 'startek',
+    client: 'Startek',
+    title: '#StartekLife merchandise',
+    scope: ['Lanyards', 'Diaries', 'Mugs', 'Apparel'],
+    cover: 'startek-diary',
+    gallery: ['startek-diary', 'startek-lanyard-yellow', 'startek-lanyard-blue', 'startek-mug', 'startek-tshirt', 'startek-womens-day', 'startek-badge-design'],
+    span: 'tall',
   },
   {
     id: 'avanze',
@@ -271,3 +263,51 @@ export const clients = {
 }
 
 export const ribbon = ['Design', 'Print', 'Bind', 'Brand', 'ID Cards', 'Lanyards', 'Mugs', 'Diaries', 'Banners', 'Signage', 'Office Branding', 'Stationery']
+
+/* ------------------------------------------------------------------
+   A note from the proprietor. A few drafts in Jameel's voice:
+   change `activeNote` to switch which one the site shows.
+------------------------------------------------------------------- */
+export type ProprietorNote = { id: string; lead: string; accent: string; body: string[]; signoff: string }
+
+export const proprietorNotes: ProprietorNote[] = [
+  {
+    id: 'one-rule',
+    lead: 'I started Prime with one rule:',
+    accent: 'print it like it’s ours.',
+    body: [
+      'Fifty visiting cards or a whole office floor, every job gets the same care. I look over the proofs myself, and if something isn’t right, we put it right before it ever reaches you.',
+    ],
+    signoff: 'Planning something? Drop us a request and we’ll take it from there.',
+  },
+  {
+    id: 'two-names',
+    lead: 'Your name goes on the work.',
+    accent: 'So does ours.',
+    body: [
+      'That’s why every proof gets a second look and every deadline is one we mean to keep. Big run or small, it’s the same people and the same care.',
+    ],
+    signoff: 'Thank you for letting us be part of your story.',
+  },
+  {
+    id: 'small-decisions',
+    lead: 'Good printing is a hundred small decisions',
+    accent: 'you never have to notice.',
+    body: [
+      'The right paper. The exact shade of your blue. A card that feels right in the hand. We sweat those details so that what arrives is exactly what you approved.',
+    ],
+    signoff: 'Thank you for trusting us with your name.',
+  },
+  {
+    id: 'long-memory',
+    lead: 'We’re a small shop',
+    accent: 'with a long memory.',
+    body: [
+      'We remember your colours, your logo files and how you like your cards cut, so the next order is easier than the last. It’s why our clients keep coming back.',
+    ],
+    signoff: 'Whatever you’re planning next, we’d love to print it.',
+  },
+]
+
+export const activeNote = 'one-rule'
+export const proprietorNote = proprietorNotes.find((n) => n.id === activeNote) ?? proprietorNotes[0]

@@ -11,109 +11,8 @@ import { Arrow, ArrowUpRight } from './Icons'
 
 gsap.registerPlugin(ScrollTrigger)
 
-/* ------------------------------ featured ------------------------------ */
-
-function Featured() {
-  const wrap = useRef<HTMLDivElement>(null)
-  const track = useRef<HTMLDivElement>(null)
-  const bar = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const w = wrap.current
-    const t = track.current
-    if (!w || !t) return
-    const mm = gsap.matchMedia()
-    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-      const distance = () => t.scrollWidth - window.innerWidth
-      const tween = gsap.to(t, {
-        x: () => -distance(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: w,
-          start: 'top top',
-          end: () => '+=' + distance(),
-          pin: true,
-          scrub: 0.6,
-          invalidateOnRefresh: true,
-          anticipatePin: 1,
-          onUpdate: (self) => {
-            if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`
-          },
-        },
-      })
-      // inner parallax on each photo
-      gsap.utils.toArray<HTMLElement>('[data-slide-img]').forEach((im) => {
-        gsap.fromTo(
-          im,
-          { xPercent: -8 },
-          {
-            xPercent: 8,
-            ease: 'none',
-            scrollTrigger: { trigger: im.closest('figure'), containerAnimation: tween, start: 'left right', end: 'right left', scrub: true },
-          },
-        )
-      })
-    })
-    return () => mm.revert()
-  }, [])
-
-  return (
-    <div ref={wrap} className="relative overflow-hidden lg:h-[100svh]">
-      <div
-        ref={track}
-        className="no-scrollbar flex snap-x snap-mandatory scroll-px-[clamp(16px,4vw,56px)] gap-4 overflow-x-auto px-[clamp(16px,4vw,56px)] pb-6 lg:h-full lg:snap-none lg:items-center lg:gap-8 lg:overflow-visible lg:pb-0"
-      >
-        {/* intro panel */}
-        <div className="flex w-[86vw] shrink-0 snap-start flex-col justify-center sm:w-[60vw] lg:w-[34vw] lg:pr-8">
-          <div className="label flex items-center gap-3 text-magenta">
-            <span className="text-ink">Featured</span> {featured.client}
-          </div>
-          <h3 className="display mt-4 text-[clamp(2.4rem,4.6vw,4.6rem)] text-ink">{featured.title}</h3>
-          <p className="mt-5 max-w-[42ch] text-pretty leading-relaxed text-ink-deep/70">{featured.text}</p>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {featured.scope.map((s) => (
-              <span key={s} className="rounded-full border border-line bg-white/60 px-3 py-1.5 text-xs font-medium text-ink">
-                {s}
-              </span>
-            ))}
-          </div>
-          <div className="label mt-10 hidden items-center gap-3 text-muted lg:flex">
-            Keep scrolling <Arrow className="h-4 w-4" />
-          </div>
-        </div>
-        {featured.slides.map((s, i) => (
-          <figure
-            key={s.key}
-            className="group relative w-[86vw] shrink-0 snap-start sm:w-[64vw] lg:h-[72svh] lg:w-auto"
-            style={{ aspectRatio: String(img(s.key).ratio) }}
-          >
-            <div className="h-full w-full overflow-hidden rounded-[22px] bg-paper-2">
-              <div data-slide-img className="-ml-[8%] h-full w-[116%] will-change-transform">
-                <Img
-                  k={s.key}
-                  alt={`${featured.client} · ${s.caption}`}
-                  sizes="(min-width: 1024px) 70vw, 86vw"
-                  ratio={false}
-                  className="h-full w-full object-cover transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
-                />
-              </div>
-            </div>
-            <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm text-ink-deep/70">
-              <span>{s.caption}</span>
-              <span className="label tabular-nums text-muted">
-                {String(i + 1).padStart(2, '0')} / {String(featured.slides.length).padStart(2, '0')}
-              </span>
-            </figcaption>
-          </figure>
-        ))}
-        <div className="w-[4vw] shrink-0" aria-hidden="true" />
-      </div>
-      <div className="absolute inset-x-[clamp(16px,4vw,56px)] bottom-8 hidden h-[2px] bg-line lg:block">
-        <div ref={bar} className="h-full origin-left scale-x-0 bg-gradient-to-r from-cyan via-magenta to-yellow" />
-      </div>
-    </div>
-  )
-}
+const TOTAL = featured.slides.length + projects.length
+const pad = (n: number) => String(n).padStart(2, '0')
 
 /* ------------------------------ bento ------------------------------ */
 
@@ -126,7 +25,7 @@ const placement: Record<string, string> = {
   signage: 'lg:col-[5/9] lg:row-[3/4]',
 }
 
-function ProjectCard({ p, onOpen }: { p: Project; onOpen: (p: Project, i: number) => void }) {
+function ProjectCard({ p, n, onOpen }: { p: Project; n: number; onOpen: (p: Project, i: number) => void }) {
   const [idx, setIdx] = useState(0)
   const [hover, setHover] = useState(false)
   useEffect(() => {
@@ -177,6 +76,9 @@ function ProjectCard({ p, onOpen }: { p: Project; onOpen: (p: Project, i: number
         />
       ))}
       <div className="absolute inset-0 bg-gradient-to-t from-ink-deep/90 via-ink-deep/35 via-45% to-transparent to-75%" />
+      <span className="label absolute left-4 top-4 rounded-full bg-white/85 px-2.5 py-1 tabular-nums text-ink backdrop-blur md:left-5 md:top-5">
+        {pad(n)} / {pad(TOTAL)}
+      </span>
       <div className="absolute right-4 top-4 flex items-center gap-2">
         <span className="rounded-full bg-white/85 px-3 py-1 text-[11px] font-semibold text-ink backdrop-blur">
           {p.gallery.length} {p.gallery.length === 1 ? 'photo' : 'photos'}
@@ -201,7 +103,7 @@ function ProjectCard({ p, onOpen }: { p: Project; onOpen: (p: Project, i: number
       </div>
       {/* progress ticks while auto-cycling */}
       {p.gallery.length > 1 && (
-        <div className="absolute left-5 right-20 top-5 flex gap-1 opacity-0 transition-opacity duration-500 group-hover:opacity-100 md:left-7">
+        <div className="absolute bottom-0 left-0 right-0 flex gap-1 px-5 pb-2 opacity-0 transition-opacity duration-500 group-hover:opacity-100 md:left-7">
           {p.gallery.map((_, i) => (
             <span key={i} className={`h-[3px] flex-1 rounded-full transition-colors duration-500 ${i <= idx ? 'bg-white' : 'bg-white/30'}`} />
           ))}
@@ -314,55 +216,225 @@ function Lightbox({ project, start, onClose }: { project: Project; start: number
   )
 }
 
-export default function Work() {
-  const section = useRef<HTMLElement>(null)
-  const [open, setOpen] = useState<{ p: Project; i: number } | null>(null)
+/* ------------------------------ stage ------------------------------ */
+
+type Box = { x: number; y: number; width: number; height: number }
+
+/**
+ * The whole Work section is one pinned stage. Scrolling first slides the strip of featured photos
+ * sideways; it ends on a contact sheet of the remaining projects. Scrolling on, each thumbnail on
+ * that sheet grows and flies to its place in the project grid, which then takes over the screen and
+ * the page scrolls on normally. With reduced motion the strip and the grid simply stack.
+ */
+function Stage({ onOpen }: { onOpen: (p: Project, i: number) => void }) {
+  const stage = useRef<HTMLDivElement>(null)
+  const wrap = useRef<HTMLDivElement>(null)
+  const track = useRef<HTMLDivElement>(null)
+  const bar = useRef<HTMLDivElement>(null)
+  const sheet = useRef<HTMLDivElement>(null)
+  const sheetText = useRef<HTMLDivElement>(null)
+  const flyers = useRef<HTMLDivElement>(null)
+  const grid = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const el = section.current
-    if (!el || prefersReducedMotion()) return
-    const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>('[data-card]').forEach((c) => {
-        gsap.from(c, {
-          clipPath: 'inset(18% 0% 0% 0% round 22px)',
-          y: 60,
-          duration: 1.4,
-          ease: 'expo.out',
-          scrollTrigger: { trigger: c, start: 'top 88%' },
-        })
+    const st = stage.current
+    const w = wrap.current
+    const t = track.current
+    const sh = sheet.current
+    const fl = flyers.current
+    const g = grid.current
+    if (!st || !w || !t || !sh || !fl || !g) return
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const thumbs = Array.from(sh.children) as HTMLElement[]
+      const clones = Array.from(fl.children) as HTMLElement[]
+      const cards = Array.from(g.querySelectorAll<HTMLElement>('[data-card]'))
+      const slideImgs = gsap.utils.toArray<HTMLElement>('[data-slide-img]', w)
+      const rail = bar.current?.parentElement
+
+      const slide = () => t.scrollWidth - window.innerWidth // sideways travel, in scroll px
+      const grow = () => window.innerHeight * 1.1 // scroll px spent on the hand-off
+      const phase = slide() / (slide() + grow()) // share of the timeline that is the sideways slide
+
+      // where each thumbnail sits (relative to the stage) once the strip has slid all the way
+      const fromBox = (i: number): Box => {
+        const s = st.getBoundingClientRect()
+        const tr = t.getBoundingClientRect()
+        const r = thumbs[i].getBoundingClientRect()
+        const x0 = tr.left - (gsap.getProperty(t, 'x') as number) - s.left
+        return { x: r.left - tr.left + x0 - slide(), y: r.top - s.top, width: r.width, height: r.height }
+      }
+      // where each card sits in the grid (relative to the stage)
+      const toBox = (i: number): Box => {
+        const s = st.getBoundingClientRect()
+        const r = cards[i].getBoundingClientRect()
+        return { x: r.left - s.left, y: r.top - s.top, width: r.width, height: r.height }
+      }
+
+      gsap.set(g, { autoAlpha: 0 })
+      gsap.set(clones, { autoAlpha: 0 })
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: st,
+          start: 'top top',
+          end: () => '+=' + (slide() + grow()),
+          pin: true,
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            const p = Math.min(1, self.progress / phase)
+            if (bar.current) bar.current.style.transform = `scaleX(${p})`
+            if (rail) rail.style.opacity = self.isActive && self.progress < phase ? '1' : '0'
+            // gentle parallax inside each photo as it crosses the screen
+            const vw = window.innerWidth
+            for (const im of slideImgs) {
+              const r = (im.closest('figure') as HTMLElement).getBoundingClientRect()
+              const k = gsap.utils.clamp(0, 1, (vw - r.left) / (vw + r.width))
+              gsap.set(im, { xPercent: -8 + 16 * k })
+            }
+          },
+          onToggle: (self) => {
+            if (rail) rail.style.opacity = self.isActive && self.progress < phase ? '1' : '0'
+          },
+        },
       })
-    }, el)
-    return () => ctx.revert()
+
+      const D = 1 - phase
+      tl.to(t, { x: () => -slide(), duration: phase })
+      tl.addLabel('grow')
+      // swap the contact sheet for free-flying copies of its thumbnails
+      tl.set(sh, { autoAlpha: 0 }, 'grow')
+      tl.set(clones, { autoAlpha: 1 }, 'grow')
+      tl.to(sheetText.current, { autoAlpha: 0, y: 20, duration: D * 0.2 }, 'grow')
+      tl.to(t, { autoAlpha: 0, duration: D * 0.35 }, 'grow')
+      clones.forEach((c, i) => {
+        // every copy sits on its thumbnail from the first frame of the hand-off, even before it starts moving
+        tl.set(c, { x: () => fromBox(i).x, y: () => fromBox(i).y, width: () => fromBox(i).width, height: () => fromBox(i).height, borderRadius: 12 }, 'grow')
+        tl.fromTo(
+          c,
+          { x: () => fromBox(i).x, y: () => fromBox(i).y, width: () => fromBox(i).width, height: () => fromBox(i).height, borderRadius: 12 },
+          {
+            x: () => toBox(i).x,
+            y: () => toBox(i).y,
+            width: () => toBox(i).width,
+            height: () => toBox(i).height,
+            borderRadius: 22,
+            ease: 'power2.inOut',
+            duration: D * 0.78,
+            immediateRender: false,
+          },
+          `grow+=${D * 0.025 * i}`,
+        )
+      })
+      // the real cards (titles, tags, links) fade in exactly where the copies landed
+      // The copies sit beneath the grid and stay solid while the cards fade in over them, so nothing
+      // ever turns see-through; once the cards are fully in, the copies are dropped.
+      tl.to(g, { autoAlpha: 1, duration: D * 0.12 }, `grow+=${D * 0.84}`)
+      tl.set(clones, { autoAlpha: 0 }, `grow+=${D * 0.97}`)
+    })
+    return () => mm.revert()
   }, [])
 
   return (
-    <section id="work" ref={section} className="relative z-[2] pt-24 md:pt-36" aria-labelledby="work-title">
-      <div className="wrap mb-12 grid gap-6 md:mb-16 md:grid-cols-12 md:items-end">
-        <div className="md:col-span-8">
-          <div className="label mb-6 flex items-center gap-3 text-magenta">
-            <span className="text-ink">(05)</span> Selected work
+    <div ref={stage} className="relative motion-safe:grid">
+      <div ref={wrap} className="relative h-[100svh] overflow-hidden motion-safe:[grid-area:1/1] motion-reduce:h-auto">
+        <div
+          ref={track}
+          className="flex h-full w-max items-center gap-4 px-[clamp(16px,4vw,56px)] lg:gap-8 motion-reduce:h-auto motion-reduce:w-full motion-reduce:flex-col motion-reduce:items-stretch motion-reduce:gap-10"
+        >
+          {/* intro panel: this is the section's title, so "See our work" lands right on it */}
+          <div className="flex w-[84vw] shrink-0 flex-col justify-center sm:w-[60vw] lg:w-[38vw] lg:pr-8 motion-reduce:w-full">
+            <h2 id="work-title" className="h-section text-ink">
+              Off the press <span className="serif-i text-red">&amp; into the world.</span>
+            </h2>
+            <p className="mt-5 max-w-[40ch] text-pretty leading-relaxed text-ink-deep/70">{featured.text}</p>
+            <div className="label mt-8 flex items-center gap-3 text-muted lg:mt-10 motion-reduce:hidden">
+              Keep scrolling <Arrow className="h-4 w-4 rotate-90 lg:rotate-0" />
+            </div>
           </div>
-          <h2 id="work-title" className="h-section text-ink">
-            Off the press <span className="serif-i text-red">&amp; into the world.</span>
-          </h2>
+          {featured.slides.map((s, i) => (
+            <figure
+              key={s.key}
+              className="group relative w-[84vw] shrink-0 sm:w-[62vw] lg:aspect-(--r) lg:h-[72svh] lg:w-auto motion-reduce:w-full"
+              style={{ '--r': String(img(s.key).ratio) } as React.CSSProperties}
+            >
+              <div className="h-[min(54svh,520px)] w-full overflow-hidden rounded-[22px] bg-paper-2 lg:h-full motion-reduce:aspect-(--r) motion-reduce:h-auto">
+                <div data-slide-img className="-ml-[8%] h-full w-[116%] will-change-transform">
+                  <Img
+                    k={s.key}
+                    alt={`${featured.client} · ${s.caption}`}
+                    sizes="(min-width: 1024px) 70vw, 86vw"
+                    ratio={false}
+                    className="h-full w-full object-cover transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
+                  />
+                </div>
+              </div>
+              <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm text-ink-deep/70">
+                <span>{s.caption}</span>
+                <span className="label tabular-nums text-muted">
+                  {pad(i + 1)} / {pad(TOTAL)}
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+          {/* hand-off: a contact sheet of the projects; its thumbnails grow into the grid */}
+          <div className="flex w-[84vw] shrink-0 flex-col justify-center sm:w-[56vw] lg:w-[34vw] lg:pl-6 motion-reduce:hidden" aria-hidden="true">
+            <div ref={sheet} className="grid grid-cols-3 gap-2">
+              {projects.map((p, j) => (
+                <div key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-paper-2">
+                  <Img k={p.cover} alt="" sizes="140px" ratio={false} className="h-full w-full object-cover" />
+                  <span className="label absolute left-1.5 top-1.5 rounded-full bg-white/85 px-1.5 py-0.5 !text-[9px] tabular-nums text-ink">
+                    {pad(featured.slides.length + j + 1)}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div ref={sheetText} className="mt-5 flex items-center justify-between gap-4">
+              <span className="display text-2xl text-ink lg:text-3xl">
+                {projects.length} more <span className="serif-i text-red">projects</span>
+              </span>
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-ink text-white">
+                <Arrow className="h-4 w-4 rotate-90" />
+              </span>
+            </div>
+          </div>
+          <div className="w-[4vw] shrink-0 motion-reduce:hidden" aria-hidden="true" />
+        </div>
+        <div className="absolute inset-x-[clamp(16px,4vw,56px)] bottom-6 h-[2px] bg-line opacity-0 transition-opacity duration-500 lg:bottom-8 motion-reduce:hidden">
+          <div ref={bar} className="h-full origin-left scale-x-0 bg-gradient-to-r from-cyan via-magenta to-yellow" />
         </div>
       </div>
 
-      <Featured />
-
-      <div className="wrap mt-20 md:mt-28">
-        <div className="label mb-8 flex items-center gap-3 text-ink">
-          More from the press
-          <span className="h-px flex-1 bg-line" />
-          <span className="text-muted">Tap a project</span>
-        </div>
+      {/* the project grid, layered over the strip; it appears as the thumbnails land */}
+      <div ref={grid} className="wrap relative z-[2] pb-6 pt-24 motion-safe:[grid-area:1/1] motion-safe:self-start md:pb-10 md:pt-28 motion-reduce:pt-10">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12 lg:grid-rows-[repeat(3,minmax(300px,34vh))] lg:gap-5">
-          {projects.map((p) => (
-            <ProjectCard key={p.id} p={p} onOpen={(pp, i) => setOpen({ p: pp, i })} />
+          {projects.map((p, j) => (
+            <ProjectCard key={p.id} p={p} n={featured.slides.length + j + 1} onOpen={onOpen} />
           ))}
         </div>
       </div>
 
+      {/* free-flying copies of the contact-sheet thumbnails, used only during the hand-off */}
+      <div ref={flyers} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] motion-reduce:hidden">
+        {projects.map((p) => (
+          <div key={p.id} className="invisible absolute left-0 top-0 overflow-hidden bg-paper-2 opacity-0 will-change-transform">
+            <Img k={p.cover} alt="" sizes="(min-width: 1024px) 40vw, 100vw" ratio={false} eager className="h-full w-full object-cover" />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export default function Work() {
+  const [open, setOpen] = useState<{ p: Project; i: number } | null>(null)
+
+  return (
+    <section id="work" className="relative z-[2]" aria-labelledby="work-title">
+      <Stage onOpen={(p, i) => setOpen({ p, i })} />
       {open && createPortal(<Lightbox project={open.p} start={open.i} onClose={() => setOpen(null)} />, document.body)}
     </section>
   )

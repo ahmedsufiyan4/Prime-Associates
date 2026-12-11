@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { SplitText } from 'gsap/SplitText'
 import { prefersReducedMotion, isFinePointer } from '../lib/env'
 import { loadImage } from '../three/textures'
+import { proprietorNote } from '../data/content'
 
 gsap.registerPlugin(ScrollTrigger, SplitText)
 
@@ -72,6 +73,11 @@ async function drawHalftone(canvas: HTMLCanvasElement) {
       }
     }
   }
+  // The dots are placed from a low-res sample, so along the hair and shoulders they spill past the
+  // cut-out and show as a fringe once the photo is revealed. Trim them to the photo's own outline.
+  ctx.globalCompositeOperation = 'destination-in'
+  const fit = Math.max(W / im.width, H / im.height)
+  ctx.drawImage(im, (W - im.width * fit) / 2, (H - im.height * fit) / 2, im.width * fit, im.height * fit)
   ctx.globalCompositeOperation = 'source-over'
 }
 
@@ -156,7 +162,7 @@ function Portrait() {
 
   return (
     <figure className="relative">
-      <div ref={box} className="relative aspect-[850/833] w-full [mask-image:linear-gradient(to_bottom,#000_82%,transparent)]">
+      <div ref={box} className="relative aspect-[25/19] w-full [mask-image:linear-gradient(to_bottom,#000_82%,transparent)]">
         <canvas ref={base} className="absolute inset-0 h-full w-full" aria-hidden="true" />
         <div ref={photo} className="absolute inset-0" style={{ clipPath: 'circle(0% at 50% 38%)' }}>
           <img
@@ -196,107 +202,158 @@ function Portrait() {
   )
 }
 
-type Box = { x: number; y: number; w: number; h: number }
+/** Jameel's real signature, lifted off a scan (see scripts/build-media.mjs → buildSignature). */
+const SIG = { src: '/media/brand/jameel-ahmed-signature.png', w: 785, h: 337 }
 
 /**
- * Jameel's signature. As the note scrolls up it writes itself large across the screen,
- * left to right, then shrinks down into its place beside his name.
+ * Centre-lines of each pen stroke, in the order it was signed, traced over the scan.
+ * They're drawn as a fat stroke into a mask, so the real ink appears as if being written.
  */
-function Signature() {
-  const slot = useRef<HTMLDivElement>(null)
-  const svg = useRef<SVGSVGElement>(null)
-  const text = useRef<SVGTextElement>(null)
-  const sweep = useRef<SVGRectElement>(null)
-  const [box, setBox] = useState<Box | null>(null)
+const STROKES = [
+  'M242,19 C252,52 262,87 268,117 C274,147 280,175 268,192 C245,209 205,225 170,240 C120,259 70,274 38,274 C14,274 4,262 10,249 C22,222 48,192 80,167 C115,142 160,117 211,99',
+  'M318,126 C306,129 299,147 298,167 C297,183 304,189 312,179 C318,169 322,155 324,145 C330,157 336,169 343,169 C350,162 354,132 358,115 C362,135 364,149 378,152 C395,155 412,141 428,121 C400,152 350,202 322,237 C290,255 230,279 195,302 C188,309 196,315 212,309 C232,299 262,281 300,262 C312,255 320,250 326,247',
+  'M214,310 C238,309 255,311 272,313',
+  'M383,15 C398,47 412,77 420,107 C428,137 438,172 445,202 C452,232 453,267 448,297 C444,317 432,330 412,331',
+  'M440,113 C448,105 455,87 454,57 C453,37 451,22 450,9 C485,5 528,15 546,39 C558,59 556,89 538,103 C520,115 500,117 486,110 C476,105 472,122 470,153',
+  'M458,25 C470,33 478,49 477,65 C476,82 466,92 462,97',
+  'M322,235 C360,225 420,207 460,195 C530,175 600,152 650,130 C700,109 745,89 783,65',
+  'M624,156 L628,165',
+  'M675,163 L677,173',
+]
 
-  // measure the ink once the font is in, so the viewBox hugs the signature
-  useEffect(() => {
-    let alive = true
-    document.fonts.load('100px "Mrs Saint Delafield"').then(() => {
-      const t = text.current
-      if (!alive || !t) return
-      const b = t.getBBox()
-      const pad = 10
-      setBox({ x: b.x - pad, y: b.y - pad, w: b.width + pad * 2, h: b.height + pad * 2 })
-    })
-    return () => {
-      alive = false
-    }
-  }, [])
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+
+/**
+ * As the note scrolls in, the signature is written large across the screen, then flies down
+ * into its place beside Jameel's name. It is fully written and seated by the time the note
+ * reaches the middle of the screen.
+ */
+function Signature({ note }: { note: React.RefObject<HTMLElement | null> }) {
+  const slot = useRef<HTMLDivElement>(null)
+  const flyer = useRef<HTMLDivElement>(null)
+  const full = useRef<SVGImageElement>(null)
+  const halo = useRef<HTMLDivElement>(null)
+  const paths = useRef<(SVGPathElement | null)[]>([])
+  const maskId = `sig-${useId().replace(/:/g, '')}`
 
   useEffect(() => {
     const s = slot.current
-    const g = svg.current
-    const t = text.current
-    const r = sweep.current
-    if (!box || !s || !g || !t || !r) return
-    if (prefersReducedMotion()) return
-    const ctx = gsap.context(() => {
-      // the big pose: ~90% of the screen wide, centred, just above the signature's own spot
-      const big = () => {
-        const sr = s.getBoundingClientRect()
-        const vw = document.documentElement.clientWidth
-        const bw = Math.min(vw * 0.9, 1200)
-        const scale = bw / sr.width
-        return { x: (vw - bw) / 2 - sr.left, y: sr.height / 2 - (sr.height * scale) / 2 - window.innerHeight * 0.05, scale }
+    const f = flyer.current
+    const n = note.current
+    const ps = paths.current.filter(Boolean) as SVGPathElement[]
+    if (!s || !f || !n || !ps.length) return
+
+    const lens = ps.map((p) => p.getTotalLength())
+    const total = lens.reduce((a, b) => a + b, 0)
+    ps.forEach((p, i) => {
+      p.style.strokeDasharray = `${lens[i]} ${lens[i]}`
+    })
+
+    // w: how much is written (0..1), k: how far it has flown home (0..1)
+    const render = (w: number, k: number) => {
+      let at = w * total
+      ps.forEach((p, i) => {
+        const done = clamp01(at / lens[i])
+        p.style.strokeDashoffset = String(lens[i] * (1 - done))
+        at -= lens[i]
+      })
+      // the traced mask is a hair short of the ink in places: settle on the untouched scan at the end
+      if (full.current) full.current.style.opacity = String(clamp01((w - 0.9) / 0.1))
+      // Desktop: a soft paper glow keeps the big signature legible over the client marquee.
+      // Phones: it is written across the portrait like an autograph, so no glow over his face.
+      const wide = document.documentElement.clientWidth >= 768
+      if (halo.current) halo.current.style.opacity = wide ? String(Math.min(clamp01(w * 4), 1 - clamp01(k * 1.6))) : '0'
+
+      if (k >= 1) {
+        f.style.transform = ''
+        return
       }
-      gsap.set(g, { transformOrigin: '0 0' })
-      gsap.set(t, { strokeDasharray: 1800, strokeDashoffset: 1800, fillOpacity: 0 })
-      gsap.set(r, { attr: { width: 0 } })
-      gsap
-        .timeline({ scrollTrigger: { trigger: s, start: 'top 98%', end: 'top 45%', scrub: 0.6, invalidateOnRefresh: true } })
-        // written across the screen, left to right
-        .to(r, { attr: { width: box.w }, duration: 0.6, ease: 'none' }, 0)
-        .to(t, { strokeDashoffset: 0, duration: 0.6, ease: 'none' }, 0)
-        .to(t, { fillOpacity: 1, duration: 0.25, ease: 'none' }, 0.45)
-        // then it settles beside the name
-        .fromTo(
-          g,
-          { x: () => big().x, y: () => big().y, scale: () => big().scale },
-          { x: 0, y: 0, scale: 1, duration: 0.4, ease: 'power2.inOut' },
-          0.6,
-        )
-    }, s)
-    return () => ctx.revert()
-  }, [box])
+      const r = s.getBoundingClientRect()
+      const vw = document.documentElement.clientWidth
+      const vh = window.innerHeight
+      const bigW = Math.min(vw * (vw < 768 ? 0.88 : 0.6), 680)
+      const scale = bigW / r.width
+      const bigX = (vw - bigW) / 2 - r.left
+      const bigY = vh * (vw < 768 ? 0.36 : 0.34) - (r.height * scale) / 2 - r.top
+      const e = easeInOut(k)
+      const sc = scale + (1 - scale) * e
+      f.style.transform = `translate3d(${bigX * (1 - e)}px, ${bigY * (1 - e)}px, 0) scale(${sc})`
+    }
+
+    if (prefersReducedMotion()) {
+      render(1, 1)
+      return
+    }
+
+    // Starts as the note comes up from the bottom of the screen; seated as soon as its own spot
+    // beside the name is fully on screen, which is always before the note reaches mid-screen.
+    const st = ScrollTrigger.create({ trigger: n, start: 'top bottom', endTrigger: s, end: 'bottom 88%' })
+    let shown = st.progress
+    let lastP = -1
+    let lastY = -1
+    const tick = (_t: number, dt: number) => {
+      shown += (st.progress - shown) * (1 - Math.exp(-dt / 90))
+      if (Math.abs(st.progress - shown) < 0.0005) shown = st.progress
+      const y = window.scrollY
+      if (shown === lastP && (y === lastY || shown >= 1 || shown <= 0)) return
+      lastP = shown
+      lastY = y
+      // first 55% of the scroll: writing. The rest: the flight home.
+      render(clamp01(shown / 0.55), clamp01((shown - 0.57) / 0.43))
+    }
+    render(0, 0)
+    gsap.ticker.add(tick)
+    return () => {
+      gsap.ticker.remove(tick)
+      st.kill()
+      f.style.transform = ''
+    }
+  }, [note])
 
   return (
-    <div ref={slot} className="relative z-10 h-12 shrink-0 sm:h-16 md:h-24" style={{ aspectRatio: box ? box.w / box.h : 3.4 }}>
-      <svg
-        ref={svg}
-        viewBox={box ? `${box.x} ${box.y} ${box.w} ${box.h}` : '0 -100 500 150'}
-        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-        style={{ visibility: box ? 'visible' : 'hidden' }}
-        role="img"
-        aria-label="Signed, Jameel Ahmed"
-      >
-        <defs>
-          <clipPath id="sig-sweep">
-            <rect ref={sweep} x={box?.x ?? 0} y={box?.y ?? -100} width={box?.w ?? 500} height={box?.h ?? 150} />
-          </clipPath>
-        </defs>
-        <text
-          ref={text}
-          x="0"
-          y="0"
-          clipPath="url(#sig-sweep)"
-          fill="#27287a"
-          stroke="#27287a"
-          strokeWidth="0.9"
-          strokeLinejoin="round"
-          style={{ fontFamily: 'var(--font-hand)', fontSize: 100 }}
-        >
-          Jameel Ahmed
-        </text>
-      </svg>
+    <div ref={slot} className="relative z-10 h-[72px] shrink-0 sm:h-24 md:h-28 lg:h-32" style={{ aspectRatio: `${SIG.w} / ${SIG.h}` }}>
+      <div ref={flyer} className="absolute inset-0 origin-top-left will-change-transform">
+        <div
+          ref={halo}
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-[12%] -inset-y-[30%] opacity-0"
+          style={{ background: 'radial-gradient(closest-side, rgb(250 248 244 / 0.94) 55%, rgb(250 248 244 / 0))' }}
+        />
+        <svg viewBox={`0 0 ${SIG.w} ${SIG.h}`} className="relative h-full w-full overflow-visible" role="img" aria-label="Signed, Jameel Ahmed">
+          <defs>
+            <mask id={maskId} maskUnits="userSpaceOnUse" x={-40} y={-40} width={SIG.w + 80} height={SIG.h + 80}>
+              <g fill="none" stroke="#fff" strokeWidth={28} strokeLinecap="round" strokeLinejoin="round">
+                {STROKES.map((d, i) => (
+                  <path
+                    key={i}
+                    d={d}
+                    ref={(el) => {
+                      paths.current[i] = el
+                    }}
+                  />
+                ))}
+              </g>
+            </mask>
+          </defs>
+          <image href={SIG.src} width={SIG.w} height={SIG.h} mask={`url(#${maskId})`} />
+          <image ref={full} href={SIG.src} width={SIG.w} height={SIG.h} style={{ opacity: 0 }} />
+        </svg>
+      </div>
     </div>
   )
 }
+
+// keep the closing quote mark on the same line as the last word
+const accentWords = proprietorNote.accent.split(' ')
+const accentTail = accentWords.pop() ?? ''
+const accentHead = accentWords.length ? accentWords.join(' ') + ' ' : ''
 
 const pillars = ['Honest pricing', 'Deadlines kept', 'Every job checked twice', 'One roof, start to finish']
 
 export default function About() {
   const section = useRef<HTMLElement>(null)
+  const note = useRef<HTMLQuoteElement>(null)
 
   useEffect(() => {
     const el = section.current
@@ -346,29 +403,30 @@ export default function About() {
         </div>
 
         <div className="lg:col-span-7 lg:pt-4">
-          <div className="label mb-6 flex items-center gap-3 text-magenta">
-            <span className="text-ink">(07)</span> A note from the proprietor
-          </div>
           <h2 id="about-title" className="sr-only">
             About Jameel Ahmed
           </h2>
-          <blockquote>
+          <blockquote ref={note}>
             <p data-quote className="text-[clamp(2rem,4.2vw,3.9rem)] font-[650] leading-[1.04] tracking-[-0.03em] text-ink [font-family:var(--font-display)]">
-              “Every job that leaves our shop carries two names. <span className="serif-i text-red">Yours, and ours.</span>”
+              “{proprietorNote.lead} <span className="serif-i text-red">{accentHead}</span>
+              <span className="whitespace-nowrap">
+                <span className="serif-i text-red">{accentTail}</span>”
+              </span>
             </p>
             <div data-about-body className="mt-10 max-w-[60ch] space-y-5 text-[1.06rem] leading-relaxed text-ink-deep/80 md:mt-14 md:text-lg">
-              <p data-about-p>
-                From a single visiting card to a whole office floor, we sweat the same details. Our clients come back because they can trust what
-                arrives.
-              </p>
-              <p data-about-p>Thank you for being part of our story.</p>
+              {proprietorNote.body.map((t) => (
+                <p key={t} data-about-p>
+                  {t}
+                </p>
+              ))}
+              <p data-about-p>{proprietorNote.signoff}</p>
             </div>
             <footer className="mt-10 flex items-end gap-4 md:gap-6">
-              <Signature />
+              <Signature note={note} />
               <div className="min-w-0 pb-1 md:pb-4">
                 <cite className="not-italic">
                   <span className="block font-semibold text-ink">Jameel Ahmed</span>
-                  <span className="text-sm text-muted">Proprietor · Indiranagar, Bengaluru</span>
+                  <span className="text-sm text-muted">Proprietor, Prime Associates</span>
                 </cite>
               </div>
             </footer>

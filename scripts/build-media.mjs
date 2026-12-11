@@ -155,15 +155,93 @@ async function buildBrand() {
   const trimmed = sharp(img('logo.png')).trim({ threshold: 10 })
   await trimmed.clone().png().toFile(path.join(dir, 'logo.png'))
   await sharp(img('logo.png')).trim({ threshold: 10 }).webp({ quality: 92, alphaQuality: 100 }).toFile(path.join(dir, 'logo.webp'))
-  // Portrait of Jameel Ahmed: background removed (assets-src/jameel-ahmed-cutout.png), full width so the shoulders are not clipped
-  const portraitSrc = path.join(ROOT, 'assets-src', 'jameel-ahmed-cutout.png')
+  // Portrait of Jameel Ahmed: transparent cut-out (assets-src/jameel-ahmed-portrait.webp).
+  // Cropped just above the head and at mid-chest; the page fades the bottom edge out.
+  const portraitSrc = path.join(ROOT, 'assets-src', 'jameel-ahmed-portrait.webp')
   for (const w of [520, 1000]) {
     await sharp(portraitSrc)
+      .extract({ left: 0, top: 70, width: 2000, height: 1520 })
       .resize({ width: w })
       .webp({ quality: 86, alphaQuality: 90 })
       .toFile(path.join(dir, `jameel-ahmed-${w}.webp`))
   }
+  await buildSignature(dir)
   console.log('  ✓ brand')
+}
+
+/**
+ * Jameel's signature, lifted off the scan (assets-src/jameel-ahmed-signature-scan.png):
+ * keeps only the blue ink, drops the paper's ruled lines (and heals where they crossed the ink),
+ * and recolours it to Prime navy on transparent.
+ */
+async function buildSignature(dir) {
+  const src = path.join(ROOT, 'assets-src', 'jameel-ahmed-signature-scan.png')
+  const { data, info } = await sharp(src).flatten({ background: '#ffffff' }).raw().toBuffer({ resolveWithObject: true })
+  const { width: W, height: H, channels: C } = info
+  const alpha = new Uint8ClampedArray(W * H)
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * C
+      const blue = data[i + 2] - Math.max(data[i], data[i + 1])
+      alpha[y * W + x] = blue > 25 ? Math.min(255, (blue - 25) * 3.2 + (blue > 40 ? 120 : 0)) : 0
+    }
+  }
+  // the scan's ruled lines are near-black rows; where one cut through a stroke, bridge the gap
+  const ruled = []
+  for (let y = 0; y < H; y++) {
+    let n = 0
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * C
+      if (data[i] < 120 && data[i + 1] < 120 && data[i + 2] < 120 && Math.abs(data[i + 2] - data[i]) < 30) n++
+    }
+    if (n > W * 0.25) ruled.push(y)
+  }
+  const bands = []
+  for (const y of ruled) {
+    const b = bands[bands.length - 1]
+    if (b && y - b[1] <= 1) b[1] = y
+    else bands.push([y, y])
+  }
+  const near = (x, y) => {
+    let m = 0
+    for (let dx = -3; dx <= 3; dx++) m = Math.max(m, alpha[y * W + Math.min(W - 1, Math.max(0, x + dx))])
+    return m
+  }
+  for (const [y0, y1] of bands) {
+    const above = Math.max(0, y0 - 2)
+    const below = Math.min(H - 1, y1 + 2)
+    for (let x = 0; x < W; x++) {
+      const v = Math.min(near(x, above), near(x, below))
+      if (v > 100) for (let y = y0 - 1; y <= y1 + 1; y++) alpha[y * W + x] = Math.max(alpha[y * W + x], v)
+    }
+  }
+  // crop to the ink (ignoring specks near the top rule and the scanner's corner mark)
+  const PAD = 6
+  let minX = W, minY = H, maxX = 0, maxY = 0
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (y < 12 || (x > 800 && y > 320)) alpha[y * W + x] = 0
+      if (alpha[y * W + x] > 80) {
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x)
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y)
+      }
+    }
+  }
+  const rgba = Buffer.alloc(W * H * 4)
+  for (let p = 0; p < W * H; p++) {
+    rgba[p * 4] = 0x27
+    rgba[p * 4 + 1] = 0x28
+    rgba[p * 4 + 2] = 0x7a
+    rgba[p * 4 + 3] = alpha[p]
+  }
+  const left = Math.max(0, minX - PAD)
+  const top = Math.max(0, minY - PAD)
+  const crop = { left, top, width: Math.min(W, maxX + PAD + 1) - left, height: Math.min(H, maxY + PAD + 1) - top }
+  await sharp(rgba, { raw: { width: W, height: H, channels: 4 } })
+    .extract(crop)
+    .png({ compressionLevel: 9, palette: false })
+    .toFile(path.join(dir, 'jameel-ahmed-signature.png'))
+  console.log(`  ✓ signature ${crop.width}×${crop.height} (offset ${crop.left},${crop.top})`)
 }
 
 function buildVideo() {
@@ -192,6 +270,11 @@ function extractZips() {
 }
 
 console.log('Building media →', path.relative(ROOT, OUT))
+// `npm run media -- --brand` rebuilds only the logo, portrait and signature
+if (process.argv.includes('--brand')) {
+  await buildBrand()
+  process.exit(0)
+}
 if (!process.env.WA_DIR) extractZips()
 await ensureDir(path.join(ROOT, 'src', 'data'))
 await buildWork()

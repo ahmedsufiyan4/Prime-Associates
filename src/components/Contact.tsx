@@ -198,20 +198,16 @@ export default function Contact() {
 
   return (
     <section id="contact" ref={section} className="relative z-[2] py-24 md:py-36" aria-labelledby="contact-title">
-      <div className="wrap">
-        <div data-contact-in className="label mb-6 flex items-center gap-3 text-magenta">
-          <span className="text-ink">(08)</span> Contact
-        </div>
-      </div>
       <div className="wrap grid gap-14 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-6">
-        {/* top padding matches the form card's, so the two headings start on one line */}
-        <div className="lg:col-span-5 lg:pt-10">
+        {/* both columns stretch to one height: the contact cards sit at the bottom of this one, and
+            the form's message box grows, so the form ends level with the address card */}
+        <div className="lg:col-span-5 lg:flex lg:flex-col">
           <h2 data-contact-in id="contact-title" className="h-section text-ink">
             Let’s make something <span className="serif-i text-red">people keep.</span>
           </h2>
           <p data-contact-in className="mt-6 max-w-md text-pretty text-ink-deep/70">Tell us what and when. We’ll reply with a clear quote.</p>
 
-          <div className="mt-10 space-y-3">
+          <div className="mt-10 space-y-3 lg:mt-auto lg:pt-10">
             <a
               data-contact-in
               href={contact.whatsapp}
@@ -271,8 +267,9 @@ export default function Contact() {
           </div>
         </div>
 
-        <div className="lg:col-span-7">
-          <div data-contact-in className="sheet relative overflow-hidden rounded-[32px] p-5 sm:p-8 lg:p-10">
+        {/* the card's top edge lines up with the top of the heading's capital letters (0.016em below its box) */}
+        <div className="lg:col-span-7 lg:flex lg:flex-col lg:pt-[calc(clamp(2.8rem,7.6vw,7.4rem)*0.016)]">
+          <div data-contact-in className="sheet relative overflow-hidden rounded-[32px] p-5 sm:p-8 lg:flex lg:flex-1 lg:flex-col lg:p-10">
             <div className="absolute inset-x-0 top-0 flex h-1.5" aria-hidden="true">
               <span className="flex-1 bg-cyan" />
               <span className="flex-1 bg-magenta" />
@@ -284,7 +281,7 @@ export default function Contact() {
                 <Receipt name={form.fullName} services={services} onReset={reset} />
               </div>
             ) : (
-              <form onSubmit={submit} noValidate aria-describedby={error ? 'form-error' : undefined}>
+              <form className="lg:flex lg:flex-1 lg:flex-col" onSubmit={submit} noValidate aria-describedby={error ? 'form-error' : undefined}>
                 <h3 className="display mb-6 text-3xl text-ink md:text-4xl">Request a quote</h3>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label="Full name" name="fullName" required autoComplete="name" value={form.fullName} onChange={set('fullName')} />
@@ -325,7 +322,7 @@ export default function Contact() {
                   </div>
                 </fieldset>
 
-                <label className="mt-6 block">
+                <label className="mt-6 block lg:flex lg:flex-1 lg:flex-col">
                   <span className="label mb-2 block text-muted">Tell us about the job</span>
                   <textarea
                     ref={msgRef}
@@ -334,7 +331,7 @@ export default function Contact() {
                     value={form.message}
                     onChange={(e) => set('message')(e.target.value)}
                     placeholder="Quantities, sizes, deadline, any artwork you already have…"
-                    className="w-full resize-y rounded-2xl border border-line bg-white/80 px-4 py-3 text-[1.02rem] text-ink outline-none transition placeholder:text-muted/70 focus:border-ink focus:bg-white focus:ring-4 focus:ring-cyan/15"
+                    className="w-full resize-y rounded-2xl lg:min-h-[8rem] lg:flex-1 lg:resize-none border border-line bg-white/80 px-4 py-3 text-[1.02rem] text-ink outline-none transition placeholder:text-muted/70 focus:border-ink focus:bg-white focus:ring-4 focus:ring-cyan/15"
                   />
                 </label>
 
@@ -363,15 +360,42 @@ export default function Contact() {
           </div>
         </div>
 
-        <div data-contact-in className="overflow-hidden rounded-[32px] border border-line lg:col-span-12">
+        {/* Google's embed can't be restyled, so it is shown in greys and tinted with the site's ink and
+            paper (a duotone): dark map detail turns navy, light areas turn paper. */}
+        <a
+          data-contact-in
+          href={contact.mapsHref}
+          target="_blank"
+          rel="noreferrer"
+          className="group relative isolate block overflow-hidden rounded-[32px] border border-line lg:col-span-12"
+          aria-label="Open Prime Associates in Google Maps"
+        >
           <iframe
             title="Prime Associates on Google Maps"
             src={contact.mapsEmbed}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            className="block h-[320px] w-full grayscale-[0.85] contrast-[1.05] md:h-[420px]"
+            className="pointer-events-none block h-[320px] w-full grayscale brightness-[0.65] contrast-[3.4] md:h-[420px]"
+            tabIndex={-1}
           />
-        </div>
+          <span className="pointer-events-none absolute inset-0 bg-ink mix-blend-lighten" aria-hidden="true" />
+          <span className="pointer-events-none absolute inset-0 bg-paper mix-blend-multiply" aria-hidden="true" />
+          <span className="pointer-events-none absolute inset-0 bg-ink opacity-35 mix-blend-color" aria-hidden="true" />
+          {/* our own pin, in the brand's CMYK, sits on the business's exact point (the map is centred on it) */}
+          <span className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full" aria-hidden="true">
+            <span className="relative grid h-12 w-12 place-items-center rounded-full rounded-br-none bg-magenta shadow-[0_12px_30px_-8px_rgb(226_24_122/0.6)] [rotate:45deg]">
+              <span className="h-4 w-4 rounded-full bg-paper" />
+            </span>
+          </span>
+          <span className="pointer-events-none absolute left-1/2 top-1/2 h-3 w-8 -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-ink/25 blur-[2px]" aria-hidden="true" />
+          <span className="absolute bottom-4 left-4 flex items-center gap-3 rounded-2xl bg-paper/90 px-4 py-3 shadow-[0_10px_30px_-15px_rgb(21_22_74/0.35)] backdrop-blur md:bottom-6 md:left-6">
+            <span className="block">
+              <span className="label block text-muted">Prime Associates</span>
+              <span className="block text-sm font-medium text-ink">Indiranagar 2nd Stage, Bengaluru</span>
+            </span>
+            <span className="link-sweep text-sm font-semibold text-magenta">Directions</span>
+          </span>
+        </a>
       </div>
     </section>
   )
