@@ -111,7 +111,7 @@ export default function PrintLab() {
   }
 
   return (
-    <section id="print-lab" ref={section} className="relative z-[2] py-24 md:py-32" aria-labelledby="lab-title">
+    <section id="print-lab" ref={section} className="relative z-[2] py-16 md:py-32" aria-labelledby="lab-title">
       <div className="wrap">
         {/*
           Phones: one column. The stage pins to the top of the screen while the controls scroll

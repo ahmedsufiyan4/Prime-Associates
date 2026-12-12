@@ -313,7 +313,7 @@ function Signature({ note }: { note: React.RefObject<HTMLElement | null> }) {
 
   return (
     <div ref={slot} className="relative z-10 h-[72px] shrink-0 sm:h-24 md:h-28 lg:h-32" style={{ aspectRatio: `${SIG.w} / ${SIG.h}` }}>
-      <div ref={flyer} className="absolute inset-0 origin-top-left will-change-transform">
+      <div ref={flyer} className="pointer-events-none absolute inset-0 origin-top-left will-change-transform">
         <div
           ref={halo}
           aria-hidden="true"
@@ -394,7 +394,7 @@ export default function About() {
   }, [])
 
   return (
-    <section id="about" ref={section} className="relative z-[2] overflow-x-clip py-24 md:py-36" aria-labelledby="about-title">
+    <section id="about" ref={section} className="relative z-[2] overflow-x-clip py-16 md:py-36" aria-labelledby="about-title">
       <div className="wrap grid gap-14 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <div className="max-w-[480px] lg:sticky lg:top-28 lg:max-w-none">

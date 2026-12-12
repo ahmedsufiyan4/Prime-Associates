@@ -35,17 +35,24 @@ export default function App() {
     const onLoad = () => ScrollTrigger.refresh()
     window.addEventListener('load', onLoad)
     let ro: ResizeObserver | null = null
+    // Debounced: an accordion or image growing over half a second would otherwise re-measure
+    // (and re-pin) the whole page on every frame of its animation.
     let raf = 0
     let lastH = document.body.scrollHeight
+    // a refresh made elsewhere (e.g. right after an accordion settles) already covers this height
+    const onRefresh = () => {
+      lastH = document.body.scrollHeight
+    }
+    ScrollTrigger.addEventListener('refresh', onRefresh)
     ro = new ResizeObserver(() => {
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => {
+      clearTimeout(raf)
+      raf = window.setTimeout(() => {
         const h = document.body.scrollHeight
         if (Math.abs(h - lastH) > 40) {
           lastH = h
           ScrollTrigger.refresh()
         }
-      })
+      }, 250)
     })
     ro.observe(document.body)
 
@@ -53,7 +60,8 @@ export default function App() {
       clearTimeout(t)
       window.removeEventListener('load', onLoad)
       ro?.disconnect()
-      cancelAnimationFrame(raf)
+      clearTimeout(raf)
+      ScrollTrigger.removeEventListener('refresh', onRefresh)
     }
   }, [])
 

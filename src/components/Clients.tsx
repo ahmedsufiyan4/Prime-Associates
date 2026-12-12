@@ -75,7 +75,7 @@ function Row({ names, dir, outline }: { names: string[]; dir: 1 | -1; outline?: 
 
 export default function Clients() {
   return (
-    <section id="clients" className="relative z-[2] overflow-hidden py-24 md:py-36" aria-labelledby="clients-title">
+    <section id="clients" className="relative z-[2] overflow-hidden py-16 md:py-36" aria-labelledby="clients-title">
       <div className="wrap mb-12 flex flex-col gap-6 md:mb-16 md:flex-row md:items-end md:justify-between">
         <div>
           <h2 id="clients-title" className="h-section max-w-[14ch] text-ink">

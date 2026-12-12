@@ -22,8 +22,12 @@ function Field({
   value,
   onChange,
   inputMode,
+  className = '',
+  shortLabel,
 }: {
   label: string
+  /** shown instead of `label` on phones, where the field is half width */
+  shortLabel?: string
   name: string
   type?: string
   required?: boolean
@@ -31,9 +35,10 @@ function Field({
   value: string
   onChange: (v: string) => void
   inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode']
+  className?: string
 }) {
   return (
-    <label className="group relative block">
+    <label className={`group relative block min-w-0 ${className}`}>
       <input
         name={name}
         type={type}
@@ -43,10 +48,17 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder=" "
-        className="peer w-full rounded-2xl border border-line bg-white/80 px-4 pb-2.5 pt-6 text-[1.02rem] text-ink outline-none transition focus:border-ink focus:bg-white focus:ring-4 focus:ring-cyan/15"
+        className="peer w-full rounded-2xl border border-line bg-white/80 px-4 pb-2 pt-5 text-base sm:pb-2.5 sm:pt-6 sm:text-[1.02rem] text-ink outline-none transition focus:border-ink focus:bg-white focus:ring-4 focus:ring-cyan/15"
       />
-      <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[0.95rem] text-muted transition-all duration-300 peer-focus:top-4 peer-focus:text-[11px] peer-focus:tracking-wide peer-[:not(:placeholder-shown)]:top-4 peer-[:not(:placeholder-shown)]:text-[11px] peer-[:not(:placeholder-shown)]:tracking-wide">
-        {label}
+      <span className="pointer-events-none absolute left-4 top-1/2 max-w-[calc(100%-2rem)] -translate-y-1/2 truncate text-[0.95rem] text-muted transition-all duration-300 peer-focus:top-3.5 peer-focus:text-[11px] sm:peer-focus:top-4 peer-focus:tracking-wide peer-[:not(:placeholder-shown)]:top-3.5 peer-[:not(:placeholder-shown)]:text-[11px] sm:peer-[:not(:placeholder-shown)]:top-4 peer-[:not(:placeholder-shown)]:tracking-wide">
+        {shortLabel ? (
+          <>
+            <span className="sm:hidden">{shortLabel}</span>
+            <span className="hidden sm:inline">{label}</span>
+          </>
+        ) : (
+          label
+        )}
         {required && <span className="text-magenta"> *</span>}
       </span>
     </label>
@@ -197,49 +209,54 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" ref={section} className="relative z-[2] py-24 md:py-36" aria-labelledby="contact-title">
-      <div className="wrap grid gap-14 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-6">
+    <section id="contact" ref={section} className="relative z-[2] py-16 md:py-36" aria-labelledby="contact-title">
+      <div className="wrap grid gap-8 sm:gap-14 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-6">
         {/* both columns stretch to one height: the contact cards sit at the bottom of this one, and
             the form's message box grows, so the form ends level with the address card */}
         <div className="lg:col-span-5 lg:flex lg:flex-col">
           <h2 data-contact-in id="contact-title" className="h-section text-ink">
             Let’s make something <span className="serif-i text-red">people keep.</span>
           </h2>
-          <p data-contact-in className="mt-6 max-w-md text-pretty text-ink-deep/70">Tell us what and when. We’ll reply with a clear quote.</p>
+          <p data-contact-in className="mt-4 max-w-md text-pretty text-ink-deep/70 sm:mt-6">Tell us what and when. We’ll reply with a clear quote.</p>
 
-          <div className="mt-10 space-y-3 lg:mt-auto lg:pt-10">
+          <div className="mt-6 grid grid-cols-3 gap-2 sm:mt-10 sm:block sm:space-y-3 lg:mt-auto lg:pt-10">
             <a
               data-contact-in
               href={contact.whatsapp}
               target="_blank"
               rel="noreferrer"
-              className="group flex items-center gap-4 rounded-3xl bg-ink p-5 text-white transition-[translate] duration-500 hover:-translate-y-0.5"
+              className="group flex flex-col items-center gap-2 rounded-2xl bg-ink px-2 py-3.5 text-center text-white transition-[translate] duration-500 hover:-translate-y-0.5 sm:flex-row sm:gap-4 sm:rounded-3xl sm:p-5 sm:text-left"
             >
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-white/10">
-                <WhatsApp className="h-6 w-6" />
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-white/10 sm:h-12 sm:w-12">
+                <WhatsApp className="h-5 w-5 sm:h-6 sm:w-6" />
               </span>
               <span className="flex-1">
-                <span className="label block text-white/60">Fastest</span>
-                <span className="text-lg font-semibold">Chat on WhatsApp</span>
+                <span className="label hidden text-white/60 sm:block">Fastest</span>
+                <span className="text-sm font-semibold sm:text-lg">
+                  <span className="sm:hidden">WhatsApp</span>
+                  <span className="hidden sm:inline">Chat on WhatsApp</span>
+                </span>
               </span>
-              <Arrow className="h-5 w-5 transition-transform duration-500 group-hover:translate-x-1" />
+              <Arrow className="hidden h-5 w-5 transition-transform duration-500 group-hover:translate-x-1 sm:block" />
             </a>
-            <a data-contact-in href={contact.phoneHref} className="sheet group flex items-center gap-4 rounded-3xl p-5 transition-[translate] duration-500 hover:-translate-y-0.5">
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-cyan/10 text-cyan">
+            <a data-contact-in href={contact.phoneHref} aria-label={`Call ${contact.phone}`} className="sheet group flex flex-col items-center gap-2 rounded-2xl px-2 py-3.5 text-center transition-[translate] duration-500 hover:-translate-y-0.5 sm:flex-row sm:gap-4 sm:rounded-3xl sm:p-5 sm:text-left">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-cyan/10 text-cyan sm:h-12 sm:w-12">
                 <Phone />
               </span>
               <span className="flex-1">
-                <span className="label block text-muted">Call</span>
-                <span className="text-lg font-semibold text-ink">{contact.phone}</span>
+                <span className="label hidden text-muted sm:block">Call</span>
+                <span className="text-sm font-semibold text-ink sm:hidden">Call</span>
+                <span className="hidden text-lg font-semibold text-ink sm:inline">{contact.phone}</span>
               </span>
             </a>
-            <a data-contact-in href={contact.emailHref} className="sheet group flex items-center gap-4 rounded-3xl p-5 transition-[translate] duration-500 hover:-translate-y-0.5">
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-magenta/10 text-magenta">
+            <a data-contact-in href={contact.emailHref} aria-label={`Email ${contact.email}`} className="sheet group flex flex-col items-center gap-2 rounded-2xl px-2 py-3.5 text-center transition-[translate] duration-500 hover:-translate-y-0.5 sm:flex-row sm:gap-4 sm:rounded-3xl sm:p-5 sm:text-left">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-magenta/10 text-magenta sm:h-12 sm:w-12">
                 <Mail />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="label block text-muted">Email</span>
-                <span className="block truncate text-lg font-semibold text-ink">{contact.email}</span>
+                <span className="label hidden text-muted sm:block">Email</span>
+                <span className="text-sm font-semibold text-ink sm:hidden">Email</span>
+                <span className="hidden truncate text-lg font-semibold text-ink sm:block">{contact.email}</span>
               </span>
             </a>
             <a
@@ -247,14 +264,14 @@ export default function Contact() {
               href={contact.mapsHref}
               target="_blank"
               rel="noreferrer"
-              className="sheet group flex items-start gap-4 rounded-3xl p-5 transition-[translate] duration-500 hover:-translate-y-0.5"
+              className="sheet group col-span-3 flex items-start gap-3 rounded-2xl p-4 transition-[translate] duration-500 hover:-translate-y-0.5 sm:gap-4 sm:rounded-3xl sm:p-5"
             >
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-yellow/30 text-ink">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-yellow/30 text-ink sm:h-12 sm:w-12">
                 <Pin />
               </span>
               <span className="flex-1">
                 <span className="label block text-muted">Visit the office</span>
-                <span className="block font-medium leading-snug text-ink">
+                <span className="block text-[0.92rem] font-medium leading-snug text-ink sm:text-base">
                   {contact.addressLines.map((l) => (
                     <span key={l} className="block">
                       {l}
@@ -268,8 +285,8 @@ export default function Contact() {
         </div>
 
         {/* the card's top edge lines up with the top of the heading's capital letters (0.016em below its box) */}
-        <div className="lg:col-span-7 lg:flex lg:flex-col lg:pt-[calc(clamp(2.8rem,7.6vw,7.4rem)*0.016)]">
-          <div data-contact-in className="sheet relative overflow-hidden rounded-[32px] p-5 sm:p-8 lg:flex lg:flex-1 lg:flex-col lg:p-10">
+        <div className="min-w-0 lg:col-span-7 lg:flex lg:flex-col lg:pt-[calc(clamp(2.8rem,7.6vw,7.4rem)*0.016)]">
+          <div data-contact-in className="sheet relative overflow-hidden rounded-[26px] p-4 pt-6 sm:rounded-[32px] sm:p-8 lg:flex lg:flex-1 lg:flex-col lg:p-10">
             <div className="absolute inset-x-0 top-0 flex h-1.5" aria-hidden="true">
               <span className="flex-1 bg-cyan" />
               <span className="flex-1 bg-magenta" />
@@ -281,12 +298,12 @@ export default function Contact() {
                 <Receipt name={form.fullName} services={services} onReset={reset} />
               </div>
             ) : (
-              <form className="lg:flex lg:flex-1 lg:flex-col" onSubmit={submit} noValidate aria-describedby={error ? 'form-error' : undefined}>
-                <h3 className="display mb-6 text-3xl text-ink md:text-4xl">Request a quote</h3>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label="Full name" name="fullName" required autoComplete="name" value={form.fullName} onChange={set('fullName')} />
-                  <Field label="Business / school" name="businessName" autoComplete="organization" value={form.businessName} onChange={set('businessName')} />
-                  <Field label="Email" name="email" type="email" required autoComplete="email" value={form.email} onChange={set('email')} />
+              <form className="min-w-0 lg:flex lg:flex-1 lg:flex-col" onSubmit={submit} noValidate aria-describedby={error ? 'form-error' : undefined}>
+                <h3 className="display mb-4 text-[1.75rem] text-ink sm:mb-6 sm:text-3xl md:text-4xl">Request a quote</h3>
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                  <Field label="Full name" name="fullName" required autoComplete="name" value={form.fullName} onChange={set('fullName')} className="max-sm:col-span-2" />
+                  <Field label="Business / school" shortLabel="Organisation" name="businessName" autoComplete="organization" value={form.businessName} onChange={set('businessName')} className="max-sm:order-last" />
+                  <Field label="Email" name="email" type="email" required autoComplete="email" value={form.email} onChange={set('email')} className="max-sm:col-span-2" />
                   <Field
                     label="Phone"
                     name="contactNumber"
@@ -299,9 +316,13 @@ export default function Contact() {
                   />
                 </div>
 
-                <fieldset className="mt-6">
-                  <legend className="label mb-3 text-muted">What do you need? Pick any</legend>
-                  <div className="flex flex-wrap gap-2">
+                <fieldset className="mt-5 min-w-0 sm:mt-6">
+                  <legend className="label mb-2.5 flex w-full items-center justify-between gap-3 text-muted sm:mb-3">
+                    <span>What do you need? Pick any</span>
+                    {services.length > 0 && <span className="text-ink tabular-nums">{services.length} picked</span>}
+                  </legend>
+                  <div className="chip-scroll -mx-4 overflow-x-auto px-4 pb-1 no-scrollbar sm:mx-0 sm:overflow-visible sm:px-0 sm:pb-0">
+                  <div className="flex w-[46rem] flex-wrap gap-2 sm:w-auto">
                     {quoteServices.map((s) => {
                       const on = services.includes(s)
                       return (
@@ -310,7 +331,7 @@ export default function Contact() {
                           type="button"
                           aria-pressed={on}
                           onClick={() => toggle(s)}
-                          className={`rounded-full border px-3.5 py-2 text-[0.85rem] transition-all duration-300 ${
+                          className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-[0.82rem] transition-all duration-300 sm:px-3.5 sm:py-2 sm:text-[0.85rem] ${
                             on ? 'border-ink bg-ink text-white' : 'border-line bg-white/70 text-ink hover:border-ink/50'
                           }`}
                         >
@@ -320,18 +341,20 @@ export default function Contact() {
                       )
                     })}
                   </div>
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-muted sm:hidden" aria-hidden="true">Swipe for more →</p>
                 </fieldset>
 
-                <label className="mt-6 block lg:flex lg:flex-1 lg:flex-col">
+                <label className="mt-5 block sm:mt-6 lg:flex lg:flex-1 lg:flex-col">
                   <span className="label mb-2 block text-muted">Tell us about the job</span>
                   <textarea
                     ref={msgRef}
                     name="message"
-                    rows={5}
+                    rows={4}
                     value={form.message}
                     onChange={(e) => set('message')(e.target.value)}
                     placeholder="Quantities, sizes, deadline, any artwork you already have…"
-                    className="w-full resize-y rounded-2xl lg:min-h-[8rem] lg:flex-1 lg:resize-none border border-line bg-white/80 px-4 py-3 text-[1.02rem] text-ink outline-none transition placeholder:text-muted/70 focus:border-ink focus:bg-white focus:ring-4 focus:ring-cyan/15"
+                    className="h-[6.5rem] w-full resize-y rounded-2xl sm:h-auto lg:min-h-[8rem] lg:flex-1 lg:resize-none border border-line bg-white/80 px-4 py-3 text-base text-ink outline-none transition placeholder:text-muted/70 sm:text-[1.02rem] focus:border-ink focus:bg-white focus:ring-4 focus:ring-cyan/15"
                   />
                 </label>
 
@@ -346,8 +369,8 @@ export default function Contact() {
                   </p>
                 )}
 
-                <div className="mt-6 flex flex-col-reverse items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs text-muted">We only use your details to reply to this request.</p>
+                <div className="mt-5 flex flex-col-reverse items-stretch gap-3 sm:mt-6 sm:flex-row sm:gap-4 sm:items-center sm:justify-between">
+                  <p className="text-center text-xs text-muted sm:text-left">We only use your details to reply to this request.</p>
                   <Magnetic>
                     <button type="submit" disabled={status === 'sending'} className="btn btn-ink w-full justify-center disabled:opacity-60 sm:w-auto">
                       {status === 'sending' ? 'Sending to press…' : 'Send request'}
@@ -367,7 +390,7 @@ export default function Contact() {
           href={contact.mapsHref}
           target="_blank"
           rel="noreferrer"
-          className="group relative isolate block overflow-hidden rounded-[32px] border border-line lg:col-span-12"
+          className="group relative isolate block overflow-hidden rounded-[26px] border border-line sm:rounded-[32px] lg:col-span-12"
           aria-label="Open Prime Associates in Google Maps"
         >
           <iframe
@@ -375,7 +398,7 @@ export default function Contact() {
             src={contact.mapsEmbed}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            className="pointer-events-none block h-[320px] w-full grayscale brightness-[0.65] contrast-[3.4] md:h-[420px]"
+            className="pointer-events-none block h-[240px] w-full sm:h-[320px] grayscale brightness-[0.65] contrast-[3.4] md:h-[420px]"
             tabIndex={-1}
           />
           <span className="pointer-events-none absolute inset-0 bg-ink mix-blend-lighten" aria-hidden="true" />
@@ -397,6 +420,11 @@ export default function Contact() {
           </span>
         </a>
       </div>
+      <style>{`
+        @media (max-width: 639px){
+          .chip-scroll{ mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 28px), transparent) }
+        }
+      `}</style>
     </section>
   )
 }

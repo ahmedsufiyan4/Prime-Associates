@@ -26,19 +26,24 @@ const LOOSE = [
 export default function Values() {
   const section = useRef<HTMLElement>(null)
   const pin = useRef<HTMLDivElement>(null)
+  const pinPhone = useRef<HTMLDivElement>(null)
   const [step, setStep] = useState(-1)
 
   useEffect(() => {
     const el = section.current
     const pinEl = pin.current
-    if (!el || !pinEl) return
-    const reduced = prefersReducedMotion()
-    const ctx = gsap.context(() => {
+    const phoneEl = pinPhone.current
+    if (!el || !pinEl || !phoneEl) return
+    if (prefersReducedMotion()) {
+      setStep(4)
+      return
+    }
+    const mm = gsap.matchMedia(el)
+    // Desktop pins the plates once the title has scrolled past. Phones pin title + plates together,
+    // sized to one screen, so the run starts the moment the whole section is in view.
+    mm.add({ phone: '(max-width: 1023px)', desktop: '(min-width: 1024px)' }, (c) => {
+      const pinTarget = c.conditions?.phone ? phoneEl : pinEl
       const layers = gsap.utils.toArray<HTMLElement>('[data-plate]')
-      if (reduced) {
-        setStep(4)
-        return
-      }
       layers.forEach((l, i) => gsap.set(l, { xPercent: START[i][0], yPercent: START[i][1], rotation: START[i][2], opacity: 0 }))
       gsap.set('[data-stage]', { rotationX: 28, rotationZ: -8, scale: 0.86, transformPerspective: 1600 })
       gsap.set('[data-perfect]', { opacity: 0, y: 20 })
@@ -46,7 +51,7 @@ export default function Values() {
       const tl = gsap.timeline({
         defaults: { ease: 'power2.inOut' },
         scrollTrigger: {
-          trigger: pinEl,
+          trigger: pinTarget,
           start: 'top top',
           end: () => '+=' + window.innerHeight * 2.8,
           pin: true,
@@ -67,23 +72,25 @@ export default function Values() {
       tl.to(layers, { xPercent: 0, yPercent: 0, duration: 0.7, ease: 'back.out(2.2)' }, 4.5)
       tl.to('[data-perfect]', { opacity: 1, y: 0, duration: 0.5 }, 4.7)
       tl.to({}, { duration: 0.4 })
-    }, el)
-    return () => ctx.revert()
+    })
+    return () => mm.revert()
   }, [])
 
   return (
-    <section id="values" ref={section} className="relative z-[2] overflow-x-clip pt-24 md:pt-32" aria-labelledby="values-title">
+    <section id="values" ref={section} className="relative z-[2] overflow-x-clip lg:pt-32" aria-labelledby="values-title">
+      {/* phones: exactly one screen tall (title included), clear of the fixed header */}
+      <div ref={pinPhone} className="max-lg:flex max-lg:h-[100svh] max-lg:flex-col max-lg:justify-center max-lg:pb-4 max-lg:pt-[76px]">
       <div className="wrap">
-        <h2 id="values-title" className="h-section max-w-[16ch] text-ink">
+        <h2 id="values-title" className="h-section values-title max-w-[16ch] text-ink">
           Every print starts as four colours. <span className="serif-i text-red">Ours start with four promises.</span>
         </h2>
       </div>
 
-      <div ref={pin} className="relative flex min-h-[100svh] items-center py-10">
-        <div className="wrap grid w-full items-center gap-8 lg:grid-cols-12 lg:gap-14">
+      <div ref={pin} className="relative flex items-center max-lg:mt-5 lg:min-h-[100svh] lg:py-10">
+        <div className="wrap grid w-full items-center gap-4 sm:gap-8 lg:grid-cols-12 lg:gap-14">
           {/* plates */}
           <div className="lg:col-span-7">
-            <div className="relative mx-auto w-full max-w-[860px] [perspective:1600px]">
+            <div className="relative mx-auto w-full max-w-[min(860px,100%)] [perspective:1600px] max-lg:max-w-[min(100%,52svh)]">
               <div data-stage className="pointer-events-none relative aspect-[1400/1000] w-full select-none [transform-style:flat]">
                 <div className="absolute inset-0 rounded-[6px] bg-white shadow-[0_50px_100px_-40px_rgb(21_22_74/0.45)]" />
                 <div className="absolute inset-0 isolate">
@@ -108,7 +115,7 @@ export default function Values() {
               </div>
 
               {/* colour bar */}
-              <div className="mt-12 flex items-center gap-4">
+              <div className="mt-6 flex items-center gap-4 sm:mt-12">
                 <div className="flex gap-1.5">
                   {values.map((v, i) => (
                     <span
@@ -130,7 +137,7 @@ export default function Values() {
 
           {/* promises */}
           <div className="relative lg:col-span-5">
-            <ol className="relative grid min-h-[170px] lg:block lg:space-y-7">
+            <ol className="relative grid min-h-[150px] sm:min-h-[170px] lg:block lg:space-y-7">
               {values.map((v, i) => {
                 const on = step === i || step === 4
                 return (
@@ -145,8 +152,8 @@ export default function Values() {
                         {v.plate} · {v.name}
                       </span>
                     </div>
-                    <h3 className="display mt-1 text-[clamp(2rem,4vw,3.4rem)] text-ink">{v.value}</h3>
-                    <p className={`mt-2 max-w-[38ch] text-pretty leading-relaxed text-ink-deep/70 transition-all duration-700 lg:mt-1 ${on ? '' : 'lg:max-h-0 lg:overflow-hidden lg:opacity-0'} ${step === 4 ? 'lg:max-h-0 lg:overflow-hidden lg:opacity-0' : 'lg:max-h-40'}`}>
+                    <h3 className="display mt-1 text-[clamp(1.8rem,4vw,3.4rem)] text-ink">{v.value}</h3>
+                    <p className={`mt-1.5 max-w-[38ch] max-lg:text-[0.95rem] sm:mt-2 text-pretty leading-relaxed text-ink-deep/70 transition-all duration-700 lg:mt-1 ${on ? '' : 'lg:max-h-0 lg:overflow-hidden lg:opacity-0'} ${step === 4 ? 'lg:max-h-0 lg:overflow-hidden lg:opacity-0' : 'lg:max-h-40'}`}>
                       {v.text}
                     </p>
                   </li>
@@ -162,6 +169,10 @@ export default function Values() {
           </div>
         </div>
       </div>
+      </div>
+      <style>{`
+        @media (max-width: 1023px){ .values-title{ max-width: none; font-size: clamp(2.3rem, min(10.5vw, 6svh), 3.6rem) } }
+      `}</style>
     </section>
   )
 }
