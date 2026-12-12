@@ -346,7 +346,7 @@ function Stage({ onOpen }: { onOpen: (p: Project, i: number) => void }) {
           className="flex h-full w-max items-center gap-4 px-[clamp(16px,4vw,56px)] lg:gap-8 motion-reduce:h-auto motion-reduce:w-full motion-reduce:flex-col motion-reduce:items-stretch motion-reduce:gap-10"
         >
           {/* intro panel: this is the section's title, so "See our work" lands right on it */}
-          <div className="flex w-[84vw] shrink-0 flex-col justify-center sm:w-[60vw] lg:w-[38vw] lg:pr-8 motion-reduce:w-full">
+          <div className="flex w-[84vw] shrink-0 flex-col justify-center max-sm:self-stretch max-sm:justify-start max-sm:pt-[92px] sm:w-[60vw] lg:w-[38vw] lg:pr-8 motion-reduce:w-full motion-reduce:pt-0">
             <h2 id="work-title" className="h-section text-ink">
               Off the press <span className="serif-i text-red">&amp; into the world.</span>
             </h2>
@@ -409,7 +409,7 @@ function Stage({ onOpen }: { onOpen: (p: Project, i: number) => void }) {
       </div>
 
       {/* the project grid, layered over the strip; it appears as the thumbnails land */}
-      <div ref={grid} className="wrap relative z-[2] pb-6 pt-24 motion-safe:[grid-area:1/1] motion-safe:self-start md:pb-10 md:pt-28 motion-reduce:pt-10">
+      <div ref={grid} className="wrap relative z-[2] pb-6 pt-20 motion-safe:[grid-area:1/1] motion-safe:self-start md:pb-10 md:pt-28 motion-reduce:pt-10">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12 lg:grid-rows-[repeat(3,minmax(300px,34vh))] lg:gap-5">
           {projects.map((p, j) => (
             <ProjectCard key={p.id} p={p} n={featured.slides.length + j + 1} onOpen={onOpen} />

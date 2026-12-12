@@ -5,7 +5,7 @@ import { process, services, type Service } from '../data/content'
 import type { Prefill } from './PrintLab'
 import { isFinePointer, prefersReducedMotion } from '../lib/env'
 import { setCursor } from '../lib/cursor'
-import { scrollToTarget } from '../lib/scroll'
+import { getLenis, scrollToTarget } from '../lib/scroll'
 import Img from './Img'
 import { ArrowUpRight } from './Icons'
 
@@ -123,6 +123,36 @@ export default function Services() {
     }
   }, [])
 
+  // Phones: open one row, close the other. While the panels animate, keep the tapped row pinned to
+  // the spot the finger left it (a row closing above it would otherwise drag it up the screen), then
+  // nudge the opened panel into view if it ran off the bottom.
+  const toggle = (i: number, row: HTMLElement) => {
+    const next = open === i ? null : i
+    const startTop = row.getBoundingClientRect().top
+    setOpen(next)
+    const reduced = prefersReducedMotion()
+    const t0 = performance.now()
+    const DUR = reduced ? 0 : 560
+    const hold = () => {
+      const drift = row.getBoundingClientRect().top - startTop
+      if (Math.abs(drift) > 0.5) {
+        const lenis = getLenis()
+        if (lenis) lenis.scrollTo(window.scrollY + drift, { immediate: true, force: true })
+        else window.scrollBy(0, drift)
+      }
+      if (performance.now() - t0 < DUR + 40) requestAnimationFrame(hold)
+      else {
+        // re-measure the pinned sections below now, before any scrolling, rather than mid-scroll
+        ScrollTrigger.refresh()
+        if (next === null) return
+        const r = row.getBoundingClientRect()
+        const overflow = r.bottom - (window.innerHeight - 16)
+        if (overflow > 0) scrollToTarget(window.scrollY + Math.min(overflow, r.top - 90))
+      }
+    }
+    requestAnimationFrame(hold)
+  }
+
   // pick the service in the quote form and take the visitor there
   const quote = (s: Service) => {
     window.dispatchEvent(new CustomEvent<Prefill>('prime:prefill', { detail: { service: s.quote } }))
@@ -130,7 +160,7 @@ export default function Services() {
   }
 
   return (
-    <section id="services" ref={section} className="relative z-[2] py-24 md:py-32" aria-labelledby="services-title">
+    <section id="services" ref={section} className="relative z-[2] py-16 md:py-32" aria-labelledby="services-title">
       <div className="wrap">
         <div className="grid gap-8 md:grid-cols-12 md:items-end">
           <div className="md:col-span-8">
@@ -151,7 +181,7 @@ export default function Services() {
                   onMouseEnter={() => fine && setHover(i)}
                   onFocus={() => fine && setHover(i)}
                   onBlur={() => setHover(null)}
-                  onClick={() => (fine ? quote(s) : setOpen(open === i ? null : i))}
+                  onClick={(e) => (fine ? quote(s) : toggle(i, e.currentTarget.parentElement as HTMLElement))}
                   aria-expanded={fine ? undefined : isOpen}
                   {...(fine
                     ? {
@@ -183,10 +213,18 @@ export default function Services() {
                 </button>
                 {/* mobile accordion */}
                 {!fine && (
-                  <div className={`grid transition-[grid-template-rows] duration-700 ease-[var(--ease-out-expo)] ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
-                    <div className="overflow-hidden">
-                      <div className="grid gap-5 pb-8 sm:grid-cols-2">
-                        <Img k={s.image} alt={s.title} sizes="(min-width: 640px) 50vw, 100vw" ratio={false} className="aspect-[4/3] w-full rounded-2xl object-cover" />
+                  <div
+                    className={`svc-acc grid motion-safe:transition-[grid-template-rows] motion-safe:duration-[560ms] ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                    aria-hidden={!isOpen}
+                    inert={!isOpen}
+                  >
+                    <div className="min-h-0 overflow-hidden">
+                      <div
+                        className={`grid gap-5 pb-8 sm:grid-cols-2 motion-safe:transition-[opacity,transform] ${
+                          isOpen ? 'translate-y-0 opacity-100 duration-500 [transition-delay:120ms]' : '-translate-y-3 opacity-0 duration-300'
+                        }`}
+                      >
+                        <Img k={s.image} alt={s.title} sizes="(min-width: 640px) 50vw, 100vw" ratio={false} eager={open !== null} className="aspect-[4/3] w-full rounded-2xl bg-paper-2 object-cover" />
                         <div>
                           <p className="text-pretty leading-relaxed text-ink-deep/75">{s.blurb}</p>
                           <div className="mt-4 flex flex-wrap gap-2">
@@ -271,6 +309,7 @@ export default function Services() {
           </div>
         </div>
       )}
+      <style>{`.svc-acc{ transition-timing-function: cubic-bezier(.45,0,.15,1) }`}</style>
     </section>
   )
 }
