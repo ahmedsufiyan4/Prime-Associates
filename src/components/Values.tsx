@@ -27,7 +27,33 @@ export default function Values() {
   const section = useRef<HTMLElement>(null)
   const pin = useRef<HTMLDivElement>(null)
   const pinPhone = useRef<HTMLDivElement>(null)
+  const unit = useRef<HTMLDivElement>(null)
   const [step, setStep] = useState(-1)
+
+  // Phones: title + plates are one block, centred in the screen. If the screen is too short for it
+  // (browser toolbars, small phones), the block is scaled down to fit between the header and the
+  // bottom edge, so it never slides under the header.
+  useEffect(() => {
+    const box = pinPhone.current
+    const u = unit.current
+    if (!box || !u) return
+    const HEADER = 80
+    const fit = () => {
+      if (window.innerWidth >= 1024) {
+        u.style.transform = ''
+        return
+      }
+      const avail = box.clientHeight - HEADER * 2
+      const k = Math.min(1, avail / u.offsetHeight)
+      u.style.transform = k < 1 ? `scale(${k})` : ''
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(box)
+    ro.observe(u)
+    document.fonts.ready.then(fit)
+    return () => ro.disconnect()
+  }, [])
 
   useEffect(() => {
     const el = section.current
@@ -79,7 +105,8 @@ export default function Values() {
   return (
     <section id="values" ref={section} className="relative z-[2] overflow-x-clip lg:pt-32" aria-labelledby="values-title">
       {/* phones: exactly one screen tall (title included), clear of the fixed header */}
-      <div ref={pinPhone} className="max-lg:flex max-lg:h-[100svh] max-lg:flex-col max-lg:justify-center max-lg:pb-4 max-lg:pt-[76px]">
+      <div ref={pinPhone} className="max-lg:flex max-lg:h-[100svh] max-lg:flex-col max-lg:items-stretch max-lg:justify-center max-lg:overflow-hidden">
+      <div ref={unit} className="max-lg:origin-center">
       <div className="wrap">
         <h2 id="values-title" className="h-section values-title max-w-[16ch] text-ink">
           Every print starts as four colours. <span className="serif-i text-red">Ours start with four promises.</span>
@@ -168,6 +195,7 @@ export default function Values() {
             </ol>
           </div>
         </div>
+      </div>
       </div>
       </div>
       <style>{`

@@ -346,7 +346,7 @@ function Stage({ onOpen }: { onOpen: (p: Project, i: number) => void }) {
           className="flex h-full w-max items-center gap-4 px-[clamp(16px,4vw,56px)] lg:gap-8 motion-reduce:h-auto motion-reduce:w-full motion-reduce:flex-col motion-reduce:items-stretch motion-reduce:gap-10"
         >
           {/* intro panel: this is the section's title, so "See our work" lands right on it */}
-          <div className="flex w-[84vw] shrink-0 flex-col justify-center max-sm:self-stretch max-sm:justify-start max-sm:pt-[92px] sm:w-[60vw] lg:w-[38vw] lg:pr-8 motion-reduce:w-full motion-reduce:pt-0">
+          <div className="flex w-[84vw] shrink-0 flex-col justify-center sm:w-[60vw] lg:w-[38vw] lg:pr-8 motion-reduce:w-full motion-reduce:pt-0">
             <h2 id="work-title" className="h-section text-ink">
               Off the press <span className="serif-i text-red">&amp; into the world.</span>
             </h2>
@@ -361,7 +361,7 @@ function Stage({ onOpen }: { onOpen: (p: Project, i: number) => void }) {
               className="group relative w-[84vw] shrink-0 sm:w-[62vw] lg:aspect-(--r) lg:h-[72svh] lg:w-auto motion-reduce:w-full"
               style={{ '--r': String(img(s.key).ratio) } as React.CSSProperties}
             >
-              <div className="h-[min(54svh,520px)] w-full overflow-hidden rounded-[22px] bg-paper-2 lg:h-full motion-reduce:aspect-(--r) motion-reduce:h-auto">
+              <div className="h-[min(66svh,580px)] w-full sm:h-[min(54svh,520px)] overflow-hidden rounded-[22px] bg-paper-2 lg:h-full motion-reduce:aspect-(--r) motion-reduce:h-auto">
                 <div data-slide-img className="-ml-[8%] h-full w-[116%] will-change-transform">
                   <Img
                     k={s.key}
@@ -403,7 +403,7 @@ function Stage({ onOpen }: { onOpen: (p: Project, i: number) => void }) {
           </div>
           <div className="w-[4vw] shrink-0 motion-reduce:hidden" aria-hidden="true" />
         </div>
-        <div className="absolute inset-x-[clamp(16px,4vw,56px)] bottom-6 h-[2px] bg-line opacity-0 transition-opacity duration-500 lg:bottom-8 motion-reduce:hidden">
+        <div className="absolute inset-x-[clamp(16px,4vw,56px)] bottom-6 h-[2px] bg-line opacity-0 transition-opacity duration-500 max-sm:hidden lg:bottom-8 motion-reduce:hidden">
           <div ref={bar} className="h-full origin-left scale-x-0 bg-gradient-to-r from-cyan via-magenta to-yellow" />
         </div>
       </div>
